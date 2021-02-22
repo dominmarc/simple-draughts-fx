@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.text.*?>
+<?import javafx.scene.control.*?>
+<?import java.lang.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane fx:id="mypane" prefHeight="451.0" prefWidth="484.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.ifdgmbh.mad.SimpleDraughts.controller.MyController">
+   <children>
+      <AnchorPane fx:id="buttonPane" layoutX="82.0" layoutY="90.0" maxHeight="320.0" maxWidth="320.0" minHeight="320.0" minWidth="320.0" prefHeight="320.0" prefWidth="320.0" />
+      <Button fx:id="closeButton" layoutX="455.0" maxHeight="25.0" maxWidth="30.0" minHeight="25.0" minWidth="30.0" mnemonicParsing="false" onMouseClicked="#closeButtonClick" prefHeight="25.0" prefWidth="30.0" text="X" />
+      <Button fx:id="minButton" layoutX="425.0" maxHeight="25.0" maxWidth="30.0" minHeight="25.0" minWidth="30.0" mnemonicParsing="false" onMouseClicked="#minButtonClick" prefHeight="25.0" prefWidth="30.0" text="_" />
+      <Button fx:id="startButton" layoutX="316.0" layoutY="45.0" maxHeight="25.0" maxWidth="100.0" minHeight="25.0" minWidth="100.0" mnemonicParsing="false" onMouseClicked="#startButtonClick" prefHeight="25.0" prefWidth="100.0" text="START GAME" />
+      <Label fx:id="player1LeftLabel" layoutX="41.0" layoutY="21.0" maxHeight="21.0" maxWidth="135.0" minHeight="21.0" minWidth="135.0" prefHeight="21.0" prefWidth="135.0" text="Player1 has left: 12">
+         <font>
+            <Font size="15.0" />
+         </font>
+      </Label>
+      <Label fx:id="player2LeftLabel" layoutX="41.0" layoutY="49.0" maxHeight="21.0" maxWidth="135.0" minHeight="21.0" minWidth="135.0" prefHeight="21.0" prefWidth="135.0" text="Player2 has left: 12">
+         <font>
+            <Font size="15.0" />
+         </font>
+      </Label>
+      <Label fx:id="active2Label" layoutX="14.0" layoutY="49.0" prefHeight="21.0" prefWidth="21.0" />
+      <Label fx:id="active1Label" layoutX="14.0" layoutY="21.0" prefHeight="21.0" prefWidth="21.0" />
+      <Label fx:id="infoLabel" alignment="CENTER" layoutX="180.0" layoutY="24.0" prefHeight="42.0" prefWidth="118.0" text="PRESS START">
+         <font>
+            <Font size="17.0" />
+         </font>
+      </Label>
+      <Button fx:id="doubleButton" layoutX="316.0" layoutY="13.0" mnemonicParsing="false" onMouseClicked="#doubleButtonClick" prefHeight="25.0" prefWidth="100.0" text="DOUBLE JUMP" />
+   </children>
+</AnchorPane>
