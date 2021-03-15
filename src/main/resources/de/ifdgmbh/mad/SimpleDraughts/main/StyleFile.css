@@ -1,0 +1,36 @@
+#mypane{
+		-fx-background-color: radial-gradient(center 50.0% 50.0%, radius 100.0%, #242424, #434343, #898989);
+}
+#topBar{
+	-fx-background-color: #272727;
+}
+#minButton{
+	-fx-background-color: #272727;
+}
+#minButton:hover{
+	-fx-background-color: #4B4B4B;
+}
+#closeButton{
+	-fx-background-color: #272727;
+}
+#closeButton:hover{
+	-fx-background-color: #FF0000;
+}
+#startButton{
+	-fx-background-color: linear-gradient(#ff5400, #be1d00);
+    -fx-background-radius: 30;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+}
+#startButton:hover{
+	-fx-background-color: #C0452F;
+}
+#doubleButton{
+	-fx-background-color: linear-gradient(#55FF00, #1DBE00);
+    -fx-background-radius: 30;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+}
+#doubleButton:hover{
+	-fx-background-color: #58BB46;
+}

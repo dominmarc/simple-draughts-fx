@@ -2,15 +2,24 @@ package de.ifdgmbh.mad.SimpleDraughts.controller;
 
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class MyController {
@@ -25,32 +34,26 @@ public class MyController {
 	@FXML
 	Label player1LeftLabel, player2LeftLabel;
 	@FXML
-	Label active1Label, active2Label;
+	Label active1Label, active2Label, topBar;
 	@FXML
 	Label infoLabel;
 
 	Background black, white;
-	Background player1, player2;
 	Background player1D, player2D;
 	Background red = new Background(new BackgroundFill(Color.RED, null, null));
 	Background green = new Background(new BackgroundFill(Color.GREEN, null, null));
-	
-	Alert myAlert;
 
 	int[][] game_field;
 
 	/**
-	 * [0]=ButtonIndex (1...64)
-	 * </br>
-	 * [1]=PlayerInfo (1,2)
-	 * </br>
+	 * [0]=ButtonIndex (1...64) </br>
+	 * [1]=PlayerInfo (1,2) </br>
 	 * zeroes mean no selected button
 	 */
 	int[] selectedButton = { 0, 0 };
 
 	/**
-	 * [0]=x
-	 * </br>
+	 * [0]=x </br>
 	 * [1]=y
 	 */
 	int[] lastMove = { 0, 0 };
@@ -69,8 +72,12 @@ public class MyController {
 	String player1SelectedButton = "-fx-border-color: #2AB4FF; -fx-border-width: 4px;";
 	String palyer2SelectedButton = "-fx-border-color: #FE2B2B; -fx-border-width: 4px;";
 	String playerNonSelectedButton = "-fx-border-color: #000000; -fx-border-width: 0px;";
-
+	
+	String player1 = "Player 1";
+	String player2 = "Player 2";
+	
 	public void initialize() {
+		popUp(false, true, "");
 		// activity label
 		active1Label.setBackground(green);
 		active2Label.setBackground(red);
@@ -86,8 +93,9 @@ public class MyController {
 				buttonPane.getChildren().add(buttons[z]);
 				buttons[z].setLayoutX(x);
 				buttons[z].setLayoutY(y);
-				buttons[z].setPrefWidth(40);
-				buttons[z].setPrefHeight(40);
+				buttons[z].setPrefWidth(45);
+				buttons[z].setPrefHeight(45);
+				buttons[z].setPadding(new Insets(0));
 				white = new Background(new BackgroundFill(Color.WHITE, null, buttons[1].getInsets()));
 				black = new Background(new BackgroundFill(Color.BLACK, null, buttons[1].getInsets()));
 				if (i % 2 == 0) {
@@ -109,15 +117,13 @@ public class MyController {
 					@Override
 					public void handle(MouseEvent event) {
 						if (!game_active) {
-							myAlert = new Alert(Alert.AlertType.WARNING, "Please start the game!");
-							myAlert.show();
+							popUp(false, false, "Please start the game!");
 							return;
 						}
 						if (buttonSelected()) {
 							// player tries to make a move
 							if (!movePlayer(var)) { // move invalid
-								myAlert = new Alert(Alert.AlertType.WARNING, "Cannot move player!");
-								myAlert.show();
+								popUp(false, false, "Can not move player!");
 								// deselect button
 								selectedButton[0] = 0;
 								selectedButton[1] = 0;
@@ -140,27 +146,24 @@ public class MyController {
 						} else if (!buttonSelected()) {
 							// player wants to select a button to make a move later
 							// correct button clicked?
-							if ((buttons[var].getBackground().equals(player1)
-									|| buttons[var].getBackground().equals(player1D)) && getActivePlayer() == 1) {
-								// palyer1's turn
-							} else if ((buttons[var].getBackground().equals(player2)
-									|| buttons[var].getBackground().equals(player2D)) && getActivePlayer() == 2) {
-								// player2's turn
-							} else if (buttons[var].getBackground().equals(black)
-									|| buttons[var].getBackground().equals(white)) {
+							int tempx = giveXY(var)[0];
+							int tempy = giveXY(var)[1];
+							if ((game_field[tempx][tempy] == 1 || game_field[tempx][tempy] == 3)
+									&& getActivePlayer() == 1) {
+							} else if ((game_field[tempx][tempy] == 2 || game_field[tempx][tempy] == 4)
+									&& getActivePlayer() == 2) {
+							} else if (game_field[tempx][tempy] <= 0) {
 								// nothing as player clicked on no player field
 							} else {
-								myAlert = new Alert(Alert.AlertType.WARNING,
-										"Wrong button! (Player: " + getActivePlayer() + " is active!)");
-								myAlert.show();
+								popUp(false, false, "Wrong button! (Player: " + getActivePlayer() + " is active!)");
 								return;
 							}
+
 							selectedButton[0] = var;
 							selectedButton[1] = getActivePlayer();
 							// check for mistake
 							if (selectedButton[1] == -1) {
-								myAlert = new Alert(Alert.AlertType.WARNING, "No active player!");
-								myAlert.show();
+								popUp(false, false, "No active player!");
 								return;
 							}
 							// select button visually
@@ -172,25 +175,21 @@ public class MyController {
 					}
 				});
 				z++;
-				x += 40;
+				x += 45;
 			}
 			x = 0;
-			y += 40;
+			y += 45;
 		}
-		// (light)blue
-		player1 = new Background(new BackgroundFill(Color.web("#5FC7FF"), null, buttons[1].getInsets()));
-		// (light)red
-		player2 = new Background(new BackgroundFill(Color.web("#FF5F5F"), null, buttons[1].getInsets()));
 		// player 1 king
 		player1D = new Background(new BackgroundFill(Color.DARKBLUE, null, buttons[1].getInsets()));
 		// player 2 king
 		player2D = new Background(new BackgroundFill(Color.DARKRED, null, buttons[1].getInsets()));
 		// draw game field lines
-		for (int l = 0; l <= 320; l += 40) {
-			Line line = new Line(0, 0, 0, 320);
+		for (int l = 0; l <= 360; l += 45) {
+			Line line = new Line(0, 0, 0, 360);
 			line.setLayoutX(l);
 			buttonPane.getChildren().add(line);
-			Line line2 = new Line(0, 0, 320, 0);
+			Line line2 = new Line(0, 0, 360, 0);
 			buttonPane.getChildren().add(line2);
 			line2.setLayoutY(l);
 		}
@@ -227,8 +226,8 @@ public class MyController {
 			doubleButton.setDisable(false);
 			p1Left = 12;
 			p2Left = 12;
-			player1LeftLabel.setText("Player1 has left: " + p1Left);
-			player2LeftLabel.setText("Player2 has left: " + p2Left);
+			player1LeftLabel.setText(player1+" has left: " + p1Left);
+			player2LeftLabel.setText(player2+" has left: " + p2Left);
 			prepareGameField();
 			setPlayers();
 			player1_active = true;
@@ -281,7 +280,7 @@ public class MyController {
 							|| game_field[button_pos_x - 1][button_pos_y + 1] == 4) {// enemy there to jump over?
 						// kill enemy
 						p2Left--;
-						player2LeftLabel.setText("Player2 has left: " + p2Left);
+						player2LeftLabel.setText(player2+" has left: " + p2Left);
 						game_field[button_pos_x - 1][button_pos_y + 1] = 0;
 						// move player
 						game_field[button_pos_x][button_pos_y] = 0;
@@ -299,7 +298,7 @@ public class MyController {
 							|| game_field[button_pos_x + 1][button_pos_y + 1] == 4) {// enemy there to jump over?
 						// kill enemy
 						p2Left--;
-						player2LeftLabel.setText("Player2 has left: " + p2Left);
+						player2LeftLabel.setText(player2+" has left: " + p2Left);
 						game_field[button_pos_x + 1][button_pos_y + 1] = 0;
 						// move player
 						game_field[button_pos_x][button_pos_y] = 0;
@@ -336,7 +335,7 @@ public class MyController {
 							|| game_field[button_pos_x - 1][button_pos_y - 1] == 3) {// enemy there to jump over?
 						// kill enemy
 						p1Left--;
-						player1LeftLabel.setText("Player1 has left: " + p1Left);
+						player1LeftLabel.setText(player1+" has left: " + p1Left);
 						game_field[button_pos_x - 1][button_pos_y - 1] = 0;
 						// move player
 						game_field[button_pos_x][button_pos_y] = 0;
@@ -354,7 +353,7 @@ public class MyController {
 							|| game_field[button_pos_x + 1][button_pos_y - 1] == 3) {// enemy there to jump over?
 						// kill enemy
 						p1Left--;
-						player1LeftLabel.setText("Player1 has left: " + p1Left);
+						player1LeftLabel.setText(player1+" has left: " + p1Left);
 						game_field[button_pos_x + 1][button_pos_y - 1] = 0;
 						// move player
 						game_field[button_pos_x][button_pos_y] = 0;
@@ -367,7 +366,6 @@ public class MyController {
 					success = false;
 				}
 			}
-			// TODO: King movement
 		} else if (game_field[button_pos_x][button_pos_y] == 3 || game_field[button_pos_x][button_pos_y] == 4) {// king
 			if (move_pos_x > 8 || move_pos_x < 1 || move_pos_y > 8 || move_pos_y < 1) { // move within the game field?
 				success = false;
@@ -381,8 +379,6 @@ public class MyController {
 					tempy = tempy * (-1);
 				if (tempx == tempy) {// valid move direction
 					if (game_field[move_pos_x][move_pos_y] == 0) {// is field free?
-						// TODO: jumping over enemies? --> (1 valid(remove enemy), >1 not valid)
-						// TODO: jumping over team mates --> not valid
 						// get if player moves left or right and up or down
 						boolean right = false;
 						boolean left = false;
@@ -490,13 +486,11 @@ public class MyController {
 		}
 		if (player1 == 0) {
 			// player 2 won
-			myAlert = new Alert(Alert.AlertType.INFORMATION, "Player 2 won!");
-			myAlert.show();
+			popUp(true, false, "2");
 			return true;
 		} else if (player2 == 0) {
 			// player 1 won
-			myAlert = new Alert(Alert.AlertType.INFORMATION, "Player 1 won!");
-			myAlert.show();
+			popUp(true, false, "1");
 			return true;
 		} else {
 			return false;
@@ -504,7 +498,8 @@ public class MyController {
 	}
 
 	/**
-	 * Returns the currently inactive player 
+	 * Returns the currently inactive player
+	 * 
 	 * @return
 	 */
 	public int getInActivePlayer() {
@@ -517,6 +512,7 @@ public class MyController {
 
 	/**
 	 * Returns the currently active player
+	 * 
 	 * @return
 	 */
 	public int getActivePlayer() {
@@ -600,12 +596,9 @@ public class MyController {
 
 	/**
 	 * Function to return the coordinates from game_field, according to given button
-	 * index
-	 * </br>
-	 * [0]= x value
-	 * </br>
-	 * [1]= y value
-	 * </br>
+	 * index </br>
+	 * [0]= x value </br>
+	 * [1]= y value </br>
 	 * 
 	 * @param idx
 	 * @return int[2]
@@ -636,34 +629,37 @@ public class MyController {
 		int z = 1;
 		for (int i = 1; i < 9; i++) {
 			for (int k = 1; k < 9; k++) {
-				if (game_field[k][i] == 0) {
-					if (i % 2 == 0) {
-						if (k % 2 == 0) {
-							buttons[z].setBackground(white);
-						} else {
-							buttons[z].setBackground(black);
-						}
+				if (i % 2 == 0) {
+					if (k % 2 == 0) {
+						buttons[z].setBackground(white);
 					} else {
-						if (k % 2 == 0) {
-							buttons[z].setBackground(black);
-						} else {
-							buttons[z].setBackground(white);
-						}
+						buttons[z].setBackground(black);
 					}
-					buttons[z].setStyle(playerNonSelectedButton);
+				} else {
+					if (k % 2 == 0) {
+						buttons[z].setBackground(black);
+					} else {
+						buttons[z].setBackground(white);
+					}
 				}
+				buttons[z].setStyle(playerNonSelectedButton);
+				buttons[z].setGraphic(null);
 				if (game_field[k][i] == 1) {
-					buttons[z].setBackground(player1);
-					buttons[z].setStyle(playerNonSelectedButton);
+					// buttons[z].setBackground(player1);
+					buttons[z].setGraphic(new ImageView(new Image(
+							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString())));
 				} else if (game_field[k][i] == 2) {
-					buttons[z].setBackground(player2);
-					buttons[z].setStyle(playerNonSelectedButton);
+					// buttons[z].setBackground(player2);
+					buttons[z].setGraphic(new ImageView(new Image(
+							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player2.png").toString())));
 				} else if (game_field[k][i] == 3) {
 					buttons[z].setBackground(player1D);
-					buttons[z].setStyle(playerNonSelectedButton);
+					buttons[z].setGraphic(new ImageView(new Image(
+							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString())));
 				} else if (game_field[k][i] == 4) {
 					buttons[z].setBackground(player2D);
-					buttons[z].setStyle(playerNonSelectedButton);
+					buttons[z].setGraphic(new ImageView(new Image(
+							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player2.png").toString())));
 				}
 				z++;
 			}
@@ -671,18 +667,71 @@ public class MyController {
 	}
 
 	/**
-	 * Creates an int[][] array representing the game field
-	 * </br>
-	 * -1 represents the frame of the game field
-	 * </br>
-	 * 0 represents no player
-	 * </br>
-	 * 1 represents player 1
-	 * </br>
-	 * 2 represents player 2
-	 * </br>
-	 * 3 represents player 1, king
-	 * </br>
+	 * Pops up a new window with certain game information
+	 */
+	public void popUp(boolean win, boolean input, String info) {
+		Stage popUp = new Stage();
+		popUp.initModality(Modality.APPLICATION_MODAL);
+		popUp.setMinHeight(200);
+		popUp.setMinWidth(300);
+		popUp.getIcons()
+				.add(new Image(getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString()));
+		Label label = new Label();
+		label.setFont(new Font("Berlin Sans FB", 20));
+		label.setTextAlignment(TextAlignment.CENTER);
+		label.setStyle("-fx-text-fill: linear-gradient(to top, #ffcc00, #fbff02);");
+		VBox vBox = new VBox();
+		if (win) {
+			popUp.setTitle("Game Over!");
+			if (player1_active)
+				label.setText("Player " + player2 + " won!\nThank you for playing, have a nice day!");
+			if (player2_active)
+				label.setText("Player " + player1 + " won!\nThank you for playing, have a nice day!");
+			vBox.getChildren().add(label);
+		} else if (input) {
+			label.setText("Enter Name:");
+			TextField text1 = new TextField();
+			text1.setPromptText("Player 1");
+			text1.setFont(label.getFont());
+			Label label2 = new Label("Enter Name:");
+			label2.setStyle(label.getStyle());
+			label2.setFont(label.getFont());
+			TextField text2 = new TextField();
+			text2.setPromptText("Player 2");
+			text2.setFont(label.getFont());
+			Button button = new Button("Proceed");
+			button.setFont(label.getFont());
+			button.setStyle(startButton.getStyle());
+			button.setOnMouseClicked(new EventHandler<MouseEvent>() {
+				@Override
+				public void handle(MouseEvent event) {
+					player1 = text1.getText().trim();
+					player2 = text2.getText().trim();
+					popUp.close();
+				}
+			});
+			vBox.getChildren().addAll(label, text1, label2, text2, button);
+		} else {
+			vBox.getChildren().add(label);
+			popUp.setTitle("Attention");
+			label.setText("" + info);
+		}
+
+		vBox.setStyle(
+				"-fx-background-color: radial-gradient(center 50.0% 50.0%, radius 100.0%, #242424, #434343, #898989);");
+		vBox.setAlignment(Pos.CENTER);
+		Scene scene = new Scene(vBox);
+		popUp.setScene(scene);
+		popUp.showAndWait();
+	}
+
+	/**
+	 * Creates an int[][] array representing the game field </br>
+	 * -1 represents the frame of the game field </br>
+	 * 0 represents no player </br>
+	 * 1 represents player 1 </br>
+	 * 2 represents player 2 </br>
+	 * 3 represents player 1, king </br>
 	 * 4 represents player 2, king
 	 */
 	public void prepareGameField() {
@@ -731,12 +780,13 @@ public class MyController {
 
 	/**
 	 * Checks whether the last player is able to do a double jump or not</br>
-	 * @return Index of qualified (selected button) 
+	 * 
+	 * @return Index of qualified (selected button)
 	 */
 	public int checkDoubleJump() {
 		int x = lastMove[0];
 		int y = lastMove[1];
-		
+
 		if (game_field[x][y] == getActivePlayer() || game_field[x][y] == getActivePlayer() + 2) {
 			if (getActivePlayer() == 1) {
 				if ((game_field[x + 1][y + 1] == 2 || game_field[x + 1][y + 1] == 4)
@@ -767,8 +817,7 @@ public class MyController {
 				buttons[var].setStyle(palyer2SelectedButton);
 		} else {
 			switchPlayer();
-			myAlert = new Alert(Alert.AlertType.WARNING, "No double jump possible!");
-			myAlert.show();
+			popUp(false, false, "No double jump possible!");
 			return;
 		}
 	}
