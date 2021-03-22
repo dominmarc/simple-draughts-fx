@@ -400,33 +400,33 @@ public class MyController {
 						for (int i = 1; i < tempx; i++) { // we'll check tempx-1 or tempy-1 fields
 							// separate into player 1 and 2
 							if (up && left) {
-								if (game_field[button_pos_x - i][button_pos_y - i] == getActivePlayer()) {
+								if (game_field[button_pos_x - i][button_pos_y - i] == getActivePlayer()|| game_field[button_pos_x - i][button_pos_y - i] == getActivePlayer()+2) {
 									team++;
-								} else if (game_field[button_pos_x - i][button_pos_y - i] == getInActivePlayer()) {
+								} else if (game_field[button_pos_x - i][button_pos_y - i] == getInActivePlayer()||game_field[button_pos_x - i][button_pos_y - i] == getInActivePlayer()+2 ) {
 									enemies++;
 									enemy_x = button_pos_x - i;
 									enemy_y = button_pos_y - i;
 								}
 							} else if (up && right) {
-								if (game_field[button_pos_x + i][button_pos_y - i] == getActivePlayer()) {
+								if (game_field[button_pos_x + i][button_pos_y - i] == getActivePlayer() || game_field[button_pos_x + i][button_pos_y - i] == getActivePlayer() +2) {
 									team++;
-								} else if (game_field[button_pos_x + i][button_pos_y - i] == getInActivePlayer()) {
+								} else if (game_field[button_pos_x + i][button_pos_y - i] == getInActivePlayer() || game_field[button_pos_x + i][button_pos_y - i] == getInActivePlayer()+2) {
 									enemies++;
 									enemy_x = button_pos_x + i;
 									enemy_y = button_pos_y - i;
 								}
 							} else if (down && right) {
-								if (game_field[button_pos_x + i][button_pos_y + i] == getActivePlayer()) {
+								if (game_field[button_pos_x + i][button_pos_y + i] == getActivePlayer()||game_field[button_pos_x + i][button_pos_y + i] == getActivePlayer()+2) {
 									team++;
-								} else if (game_field[button_pos_x + i][button_pos_y + i] == getInActivePlayer()) {
+								} else if (game_field[button_pos_x + i][button_pos_y + i] == getInActivePlayer()||game_field[button_pos_x + i][button_pos_y + i] == getInActivePlayer()+2) {
 									enemies++;
 									enemy_x = button_pos_x + i;
 									enemy_y = button_pos_y + i;
 								}
 							} else if (down && left) {
-								if (game_field[button_pos_x - i][button_pos_y + i] == getActivePlayer()) {
+								if (game_field[button_pos_x - i][button_pos_y + i] == getActivePlayer()||game_field[button_pos_x - i][button_pos_y + i] == getActivePlayer()+2) {
 									team++;
-								} else if (game_field[button_pos_x - i][button_pos_y + i] == getInActivePlayer()) {
+								} else if (game_field[button_pos_x - i][button_pos_y + i] == getInActivePlayer()||game_field[button_pos_x - i][button_pos_y + i] == getInActivePlayer()+2) {
 									enemies++;
 									enemy_x = button_pos_x - i;
 									enemy_y = button_pos_y + i;
@@ -787,6 +787,11 @@ public class MyController {
 		int x = lastMove[0];
 		int y = lastMove[1];
 
+		if (game_field[x][y]==3||game_field[x][y]==4) {
+			popUp(false,false,"Kings shall not double jump!");
+			return 0;
+		}
+		
 		if (game_field[x][y] == getActivePlayer() || game_field[x][y] == getActivePlayer() + 2) {
 			if (getActivePlayer() == 1) {
 				if ((game_field[x + 1][y + 1] == 2 || game_field[x + 1][y + 1] == 4)
