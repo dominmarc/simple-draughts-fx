@@ -7,10 +7,8 @@ import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
+import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
 import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import de.ifdgmbh.mad.SimpleDraughts.main.ImageProvider;
 import de.ifdgmbh.mad.SimpleDraughts.main.PopUp;
@@ -72,7 +70,7 @@ public class MyController implements IController {
 	@FXML
 	Label infoLabel;
 
-	static final Logger LOGGER = LoggerFactory.getLogger(MyController.class);
+	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(MyController.class);
 
 	static final Background BLACK = new Background(new BackgroundFill(Color.BLACK, null, new Insets(0)));
 	static final Background WHITE = new Background(new BackgroundFill(Color.WHITE, null, new Insets(0)));

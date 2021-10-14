@@ -5,10 +5,8 @@ package de.ifdgmbh.mad.SimpleDraughts.main;
 
 import java.net.URISyntaxException;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
+import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -20,7 +18,7 @@ import javafx.stage.Stage;
  */
 public class SimpleDraughts extends Application {
 
-	static final Logger LOGGER = LoggerFactory.getLogger(SimpleDraughts.class);
+	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(SimpleDraughts.class);
 
 	/**
 	 * Loads the in .fxml file defined scene and applies it to the stage that is
@@ -45,6 +43,12 @@ public class SimpleDraughts extends Application {
 	 * @param args
 	 */
 	public static void main(String[] args) {
+		try {
+			DraughtsLogger.load();
+		} catch (FileLoadingException e) {
+			return;
+		}
+
 		for (int i = 1; i < 5; i++)
 			LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
 

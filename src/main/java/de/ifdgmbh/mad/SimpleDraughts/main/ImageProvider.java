@@ -10,9 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
 import javafx.scene.image.Image;
 
 /**
@@ -30,7 +28,7 @@ public class ImageProvider {
 	/** represents the status of the image provider */
 	private static boolean loaded;
 
-	static final Logger LOGGER = LoggerFactory.getLogger(ImageProvider.class);
+	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(ImageProvider.class);
 
 	/**
 	 * Constructor</br>

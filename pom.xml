@@ -1,17 +1,19 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>de.ifdgmbh.mad.SimpleDraughts</groupId>
-  <artifactId>SimpleDraughts</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
-  <name>SimpleDraughts</name>
-  
-    <properties>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>de.ifdgmbh.mad.SimpleDraughts</groupId>
+	<artifactId>SimpleDraughts</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>SimpleDraughts</name>
+
+	<properties>
 		<maven.compiler.target>14</maven.compiler.target>
 		<maven.compiler.source>14</maven.compiler.source>
 	</properties>
-  
-  <dependencies>
-  		<dependency>
+
+	<dependencies>
+		<dependency>
 			<groupId>org.openjfx</groupId>
 			<artifactId>javafx-controls</artifactId>
 			<version>14.0.2.1</version>
@@ -21,9 +23,9 @@
 			<artifactId>javafx-fxml</artifactId>
 			<version>14.0.2.1</version>
 		</dependency>
-  </dependencies>
-  
-      	<build>
+	</dependencies>
+
+	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -40,7 +42,7 @@
 					<noManPages>true</noManPages>
 					<jlinkImageName>tst</jlinkImageName>
 					<jlinkZipName>testzip</jlinkZipName>
-					<mainClass>SimpleDraughts/de.ifdgmbh.mad.SimpleDraughts.main.SimpleDraughts</mainClass>
+					<mainClass>SimpleDraughts/de.ifd.mad.VierGewinnt.main.VierGewinntMain</mainClass>
 				</configuration>
 			</plugin>
 		</plugins>

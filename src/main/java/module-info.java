@@ -8,7 +8,6 @@ module SimpleDraughts {
 	requires transitive javafx.controls;
 	requires javafx.fxml;
 	requires java.desktop;
-	requires org.slf4j;
 
 	opens de.ifdgmbh.mad.SimpleDraughts.controller;
 	opens de.ifdgmbh.mad.SimpleDraughts.main;

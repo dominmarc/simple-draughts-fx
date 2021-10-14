@@ -3,9 +3,6 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 
 /**
@@ -16,7 +13,7 @@ import de.ifdgmbh.mad.SimpleDraughts.players.Player;
  */
 public class BasicGameFunctionsHelper {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(BasicGameFunctionsHelper.class);
+	private static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(BasicGameFunctionsHelper.class);
 
 	private static final String BAR = "==============================================";
 
