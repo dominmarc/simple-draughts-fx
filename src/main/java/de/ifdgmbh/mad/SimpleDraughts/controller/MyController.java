@@ -1,49 +1,83 @@
+/* 
+ * Copyright (c) 2021 iFD GmbH Chemnitz http://www.ifd-gmbh.com
+ */
 package de.ifdgmbh.mad.SimpleDraughts.controller;
 
-import javafx.event.EventHandler;
+import java.security.SecureRandom;
+import java.util.List;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
+import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
+import de.ifdgmbh.mad.SimpleDraughts.main.ImageProvider;
+import de.ifdgmbh.mad.SimpleDraughts.main.PopUp;
+import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-public class MyController {
+/**
+ * Controller class for simple draughts local multiplayer mode
+ * 
+ * @author MAD
+ */
+public class MyController implements IController {
 	@FXML
-	AnchorPane mypane, buttonPane;
+	AnchorPane mainPane;
+	@FXML
+	AnchorPane buttonPane;
+	/** Button array to save all the game fields */
 	@FXML
 	Button[] buttons;
+	/** minimize button */
 	@FXML
-	Button minButton, closeButton;
+	Button minButton;
+	/** minimize button */
 	@FXML
-	Button startButton, doubleButton;
+	Button closeButton;
+	/** start button */
 	@FXML
-	Label player1LeftLabel, player2LeftLabel;
+	Button startButton;
+	/** double button */
 	@FXML
-	Label active1Label, active2Label, topBar;
+	Button doubleButton;
+	/** Label that shows the player1 name and his figures left */
+	@FXML
+	Label player1LeftLabel;
+	/** Label that shows the player2 name and his figures left */
+	@FXML
+	Label player2LeftLabel;
+	/** Label that shows the player 1's active status */
+	@FXML
+	Label active1Label;
+	/** Label that shows the player 2's active status */
+	@FXML
+	Label active2Label;
+	/** Label that plays the role of a title bar */
+	@FXML
+	Label topBar;
+	/** shows some game status information */
 	@FXML
 	Label infoLabel;
 
-	Background black, white;
-	Background player1D, player2D;
-	Background red = new Background(new BackgroundFill(Color.RED, null, null));
-	Background green = new Background(new BackgroundFill(Color.GREEN, null, null));
+	static final Logger LOGGER = LoggerFactory.getLogger(MyController.class);
 
-	int[][] game_field;
+	static final Background BLACK = new Background(new BackgroundFill(Color.BLACK, null, new Insets(0)));
+	static final Background WHITE = new Background(new BackgroundFill(Color.WHITE, null, new Insets(0)));
+
+	int[][] gamefield;
 
 	/**
 	 * [0]=ButtonIndex (1...64) </br>
@@ -53,137 +87,55 @@ public class MyController {
 	int[] selectedButton = { 0, 0 };
 
 	/**
-	 * [0]=x </br>
-	 * [1]=y
+	 * 0 = oldX, 1 = oldY, 2 = newX, 3 = newY</br>
+	 * old = former position, new = current position
 	 */
-	int[] lastMove = { 0, 0 };
+	int[] lastMove = { 0, 0, 0, 0 };
 
-	// active player
-	boolean player1_active = false;
-	boolean player2_active = false;
+	boolean gameActive = false;
 
-	// figures left
-	int p1Left = 12;
-	int p2Left = 12;
+	// Player objects
+	Player player1;
+	Player player2;
 
-	boolean game_active = false;
+	// string constants
+	static final String BUTTON_START_TEXT = "START GAME";
 
-	// selectedButtonStyles
-	String player1SelectedButton = "-fx-border-color: #2AB4FF; -fx-border-width: 4px;";
-	String palyer2SelectedButton = "-fx-border-color: #FE2B2B; -fx-border-width: 4px;";
-	String playerNonSelectedButton = "-fx-border-color: #000000; -fx-border-width: 0px;";
-	
-	String player1 = "Player 1";
-	String player2 = "Player 2";
-	
+	@Override
+	public void initVariable(String value) {
+		// maybe later
+	}
+
+	@Override
 	public void initialize() {
-		popUp(false, true, "");
+		LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+		LOGGER.info("==============Local Multiplayer===============");
+		LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+		LOGGER.info("Starting initialization...");
+		askForPlayers();
+
 		// activity label
-		active1Label.setBackground(green);
-		active2Label.setBackground(red);
+		updateActiveLabel();
+
 		// set all Buttons
 		doubleButton.setDisable(true);
+		startButton.setText(BUTTON_START_TEXT);
+		LOGGER.info("Building the gamefield...");
 		buttons = new Button[82];
 		int x = 0;
 		int y = 0;
 		int z = 1;
 		for (int i = 1; i < 9; i++) {
 			for (int t = 1; t < 9; t++) {
-				buttons[z] = new Button();
-				buttonPane.getChildren().add(buttons[z]);
-				buttons[z].setLayoutX(x);
-				buttons[z].setLayoutY(y);
-				buttons[z].setPrefWidth(45);
-				buttons[z].setPrefHeight(45);
-				buttons[z].setPadding(new Insets(0));
-				white = new Background(new BackgroundFill(Color.WHITE, null, buttons[1].getInsets()));
-				black = new Background(new BackgroundFill(Color.BLACK, null, buttons[1].getInsets()));
-				if (i % 2 == 0) {
-					if (t % 2 == 0) {
-						buttons[z].setBackground(white);
-					} else {
-						buttons[z].setBackground(black);
-					}
-				} else {
-					if (t % 2 == 0) {
-						buttons[z].setBackground(black);
-					} else {
-						buttons[z].setBackground(white);
-					}
-				}
-				buttons[z].setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
-				final int var = z;
-				buttons[z].setOnMouseClicked(new EventHandler<MouseEvent>() {
-					@Override
-					public void handle(MouseEvent event) {
-						if (!game_active) {
-							popUp(false, false, "Please start the game!");
-							return;
-						}
-						if (buttonSelected()) {
-							// player tries to make a move
-							if (!movePlayer(var)) { // move invalid
-								popUp(false, false, "Can not move player!");
-								// deselect button
-								selectedButton[0] = 0;
-								selectedButton[1] = 0;
-								return;
-							}
-							// move valid
-							// safe last move
-							lastMove[0] = giveXY(var)[0];
-							lastMove[1] = giveXY(var)[1];
-							// deselect button
-							selectedButton[0] = 0;
-							selectedButton[1] = 0;
-							// end the move --> switch player
-							switchPlayer();
-							// check if the game has ended
-							if (checkEnd()) {
-								game_active = false;
-								return;
-							}
-						} else if (!buttonSelected()) {
-							// player wants to select a button to make a move later
-							// correct button clicked?
-							int tempx = giveXY(var)[0];
-							int tempy = giveXY(var)[1];
-							if ((game_field[tempx][tempy] == 1 || game_field[tempx][tempy] == 3)
-									&& getActivePlayer() == 1) {
-							} else if ((game_field[tempx][tempy] == 2 || game_field[tempx][tempy] == 4)
-									&& getActivePlayer() == 2) {
-							} else if (game_field[tempx][tempy] <= 0) {
-								// nothing as player clicked on no player field
-							} else {
-								popUp(false, false, "Wrong button! (Player: " + getActivePlayer() + " is active!)");
-								return;
-							}
-
-							selectedButton[0] = var;
-							selectedButton[1] = getActivePlayer();
-							// check for mistake
-							if (selectedButton[1] == -1) {
-								popUp(false, false, "No active player!");
-								return;
-							}
-							// select button visually
-							if (selectedButton[1] == 1)
-								buttons[var].setStyle(player1SelectedButton);
-							if (selectedButton[1] == 2)
-								buttons[var].setStyle(palyer2SelectedButton);
-						}
-					}
-				});
+				buildButtons(x, y, t, i, z);
 				z++;
 				x += 45;
 			}
 			x = 0;
 			y += 45;
 		}
-		// player 1 king
-		player1D = new Background(new BackgroundFill(Color.DARKBLUE, null, buttons[1].getInsets()));
-		// player 2 king
-		player2D = new Background(new BackgroundFill(Color.DARKRED, null, buttons[1].getInsets()));
+		LOGGER.info("Successfully built the field!");
+		LOGGER.info("Drawing lines...");
 		// draw game field lines
 		for (int l = 0; l <= 360; l += 45) {
 			Line line = new Line(0, 0, 0, 360);
@@ -193,363 +145,421 @@ public class MyController {
 			buttonPane.getChildren().add(line2);
 			line2.setLayoutY(l);
 		}
+		resetGlobalVars();
+		LOGGER.info("Successfully drew lines!");
+		LOGGER.info("Initialization finished!");
+		LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
 	}
 
 	/**
-	 * Switches the active player visually
-	 */
-	protected void updateActiveLabel() {
-		if (active1Label.getBackground().equals(red)) {
-			active1Label.setBackground(green);
-			active2Label.setBackground(red);
-		} else {
-			active1Label.setBackground(red);
-			active2Label.setBackground(green);
-		}
-	}
-
-	public void startButtonClick() {
-		if (game_active) {
-			startButton.setText("START GAME");
-			game_active = false;
-			doubleButton.setDisable(true);
-			active1Label.setBackground(red);
-			infoLabel.setText("PRESS START");
-			lastMove[0] = 0;
-			lastMove[1] = 0;
-			prepareGameField();
-			setPlayers();
-		} else {
-			startButton.setText("RESTART GAME");
-			infoLabel.setText("LET'S PLAY");
-			game_active = true;
-			doubleButton.setDisable(false);
-			p1Left = 12;
-			p2Left = 12;
-			player1LeftLabel.setText(player1+" has left: " + p1Left);
-			player2LeftLabel.setText(player2+" has left: " + p2Left);
-			prepareGameField();
-			setPlayers();
-			player1_active = true;
-			// activity label
-			active1Label.setBackground(green);
-			active2Label.setBackground(red);
-		}
-	}
-
-	/**
-	 * Tries to move the selected field to the field according to idx (ButtonIndex)
+	 * Function to add the buttons to the game pane and assign their functionality.
 	 * 
-	 * @param idx
-	 * @return
+	 * @param x layout x of button
+	 * @param y layout y of button
+	 * @param t game field coordinate x
+	 * @param i game field coordinate y
+	 * @param z button index value
 	 */
-	public boolean movePlayer(int idx) {
-		boolean success = false;
+	private void buildButtons(int x, int y, int t, int i, int z) {
+		buttons[z] = new Button();
+		buttonPane.getChildren().add(buttons[z]);
+		buttons[z].setLayoutX(x);
+		buttons[z].setLayoutY(y);
+		buttons[z].setPrefWidth(45);
+		buttons[z].setPrefHeight(45);
+		buttons[z].setPadding(new Insets(0));
 
-		// current field position
-		int button_pos_x = giveXY(selectedButton[0])[0];
-		int button_pos_y = giveXY(selectedButton[0])[1];
-		// position the player wants to move to
-		int move_pos_x = giveXY(idx)[0];
-		int move_pos_y = giveXY(idx)[1];
+		setBackgrounds(t, i, z);
 
-		// player1 can only move down (except king)
-		// player2 can only move up (except king)
-		// 3 different move cases
-		if (game_field[button_pos_x][button_pos_y] == 1) {// player1
-			// 4 possible cases --> down left & right + free or not
-			if (move_pos_x == button_pos_x - 1 && move_pos_y == button_pos_y + 1) { // left down
-				if (game_field[button_pos_x - 1][button_pos_y + 1] == 0) {// free?
-					game_field[button_pos_x][button_pos_y] = 0;
-					game_field[move_pos_x][move_pos_y] = 1;
-					success = true;
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x + 1 && move_pos_y == button_pos_y + 1) { // right down
-				if (game_field[button_pos_x + 1][button_pos_y + 1] == 0) {// free?
-					game_field[button_pos_x][button_pos_y] = 0;
-					game_field[move_pos_x][move_pos_y] = 1;
-					success = true;
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x - 2 && move_pos_y == button_pos_y + 2) { // left down over enemy
-				if (game_field[button_pos_x - 2][button_pos_y + 2] == 0) {// free?
-					if (game_field[button_pos_x - 1][button_pos_y + 1] == 2
-							|| game_field[button_pos_x - 1][button_pos_y + 1] == 4) {// enemy there to jump over?
-						// kill enemy
-						p2Left--;
-						player2LeftLabel.setText(player2+" has left: " + p2Left);
-						game_field[button_pos_x - 1][button_pos_y + 1] = 0;
-						// move player
-						game_field[button_pos_x][button_pos_y] = 0;
-						game_field[move_pos_x][move_pos_y] = 1;
-						success = true;
-					} else {
-						success = false;
-					}
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x + 2 && move_pos_y == button_pos_y + 2) { // right down over enemy
-				if (game_field[button_pos_x + 2][button_pos_y + 2] == 0) {// free?
-					if (game_field[button_pos_x + 1][button_pos_y + 1] == 2
-							|| game_field[button_pos_x + 1][button_pos_y + 1] == 4) {// enemy there to jump over?
-						// kill enemy
-						p2Left--;
-						player2LeftLabel.setText(player2+" has left: " + p2Left);
-						game_field[button_pos_x + 1][button_pos_y + 1] = 0;
-						// move player
-						game_field[button_pos_x][button_pos_y] = 0;
-						game_field[move_pos_x][move_pos_y] = 1;
-						success = true;
-					} else {
-						success = false;
-					}
-				} else {
-					success = false;
-				}
+		// buttons[z].setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+		final int btnIdx = z;
+		buttons[z].setOnMouseClicked(e -> {
+			if (!gameActive) {
+				infoUser("Please start the game!");
+				return;
 			}
-			// player2
-		} else if (game_field[button_pos_x][button_pos_y] == 2) {
-			if (move_pos_x == button_pos_x - 1 && move_pos_y == button_pos_y - 1) { // left up
-				if (game_field[button_pos_x - 1][button_pos_y - 1] == 0) {// free?
-					game_field[button_pos_x][button_pos_y] = 0;
-					game_field[button_pos_x - 1][button_pos_y - 1] = 2;
-					success = true;
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x + 1 && move_pos_y == button_pos_y - 1) { // right up
-				if (game_field[button_pos_x + 1][button_pos_y - 1] == 0) {// free?
-					game_field[button_pos_x][button_pos_y] = 0;
-					game_field[button_pos_x + 1][button_pos_y - 1] = 2;
-					success = true;
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x - 2 && move_pos_y == button_pos_y - 2) { // left up over enemy
-				if (game_field[button_pos_x - 2][button_pos_y - 2] == 0) {// free?
-					if (game_field[button_pos_x - 1][button_pos_y - 1] == 1
-							|| game_field[button_pos_x - 1][button_pos_y - 1] == 3) {// enemy there to jump over?
-						// kill enemy
-						p1Left--;
-						player1LeftLabel.setText(player1+" has left: " + p1Left);
-						game_field[button_pos_x - 1][button_pos_y - 1] = 0;
-						// move player
-						game_field[button_pos_x][button_pos_y] = 0;
-						game_field[move_pos_x][move_pos_y] = 2;
-						success = true;
-					} else {
-						success = false;
-					}
-				} else {
-					success = false;
-				}
-			} else if (move_pos_x == button_pos_x + 2 && move_pos_y == button_pos_y - 2) { // right up over enemy
-				if (game_field[button_pos_x + 2][button_pos_y - 2] == 0) {// free?
-					if (game_field[button_pos_x + 1][button_pos_y - 1] == 1
-							|| game_field[button_pos_x + 1][button_pos_y - 1] == 3) {// enemy there to jump over?
-						// kill enemy
-						p1Left--;
-						player1LeftLabel.setText(player1+" has left: " + p1Left);
-						game_field[button_pos_x + 1][button_pos_y - 1] = 0;
-						// move player
-						game_field[button_pos_x][button_pos_y] = 0;
-						game_field[move_pos_x][move_pos_y] = 2;
-						success = true;
-					} else {
-						success = false;
-					}
-				} else {
-					success = false;
-				}
-			}
-		} else if (game_field[button_pos_x][button_pos_y] == 3 || game_field[button_pos_x][button_pos_y] == 4) {// king
-			if (move_pos_x > 8 || move_pos_x < 1 || move_pos_y > 8 || move_pos_y < 1) { // move within the game field?
-				success = false;
-			} else {
-				// valid direction ?
-				int tempx = button_pos_x - move_pos_x;
-				if (tempx < 0)
-					tempx = tempx * (-1);
-				int tempy = button_pos_y - move_pos_y;
-				if (tempy < 0)
-					tempy = tempy * (-1);
-				if (tempx == tempy) {// valid move direction
-					if (game_field[move_pos_x][move_pos_y] == 0) {// is field free?
-						// get if player moves left or right and up or down
-						boolean right = false;
-						boolean left = false;
-						boolean up = false;
-						boolean down = false;
-						if (button_pos_y > move_pos_y) {
-							up = true;
-						} else {
-							down = true;
-						}
-						if (button_pos_x > move_pos_x) {
-							left = true;
-						} else {
-							right = true;
-						}
-						int enemies = 0;
-						int team = 0;
-						int enemy_x = 0, enemy_y = 0;
-						for (int i = 1; i < tempx; i++) { // we'll check tempx-1 or tempy-1 fields
-							// separate into player 1 and 2
-							if (up && left) {
-								if (game_field[button_pos_x - i][button_pos_y - i] == getActivePlayer()|| game_field[button_pos_x - i][button_pos_y - i] == getActivePlayer()+2) {
-									team++;
-								} else if (game_field[button_pos_x - i][button_pos_y - i] == getInActivePlayer()||game_field[button_pos_x - i][button_pos_y - i] == getInActivePlayer()+2 ) {
-									enemies++;
-									enemy_x = button_pos_x - i;
-									enemy_y = button_pos_y - i;
-								}
-							} else if (up && right) {
-								if (game_field[button_pos_x + i][button_pos_y - i] == getActivePlayer() || game_field[button_pos_x + i][button_pos_y - i] == getActivePlayer() +2) {
-									team++;
-								} else if (game_field[button_pos_x + i][button_pos_y - i] == getInActivePlayer() || game_field[button_pos_x + i][button_pos_y - i] == getInActivePlayer()+2) {
-									enemies++;
-									enemy_x = button_pos_x + i;
-									enemy_y = button_pos_y - i;
-								}
-							} else if (down && right) {
-								if (game_field[button_pos_x + i][button_pos_y + i] == getActivePlayer()||game_field[button_pos_x + i][button_pos_y + i] == getActivePlayer()+2) {
-									team++;
-								} else if (game_field[button_pos_x + i][button_pos_y + i] == getInActivePlayer()||game_field[button_pos_x + i][button_pos_y + i] == getInActivePlayer()+2) {
-									enemies++;
-									enemy_x = button_pos_x + i;
-									enemy_y = button_pos_y + i;
-								}
-							} else if (down && left) {
-								if (game_field[button_pos_x - i][button_pos_y + i] == getActivePlayer()||game_field[button_pos_x - i][button_pos_y + i] == getActivePlayer()+2) {
-									team++;
-								} else if (game_field[button_pos_x - i][button_pos_y + i] == getInActivePlayer()||game_field[button_pos_x - i][button_pos_y + i] == getInActivePlayer()+2) {
-									enemies++;
-									enemy_x = button_pos_x - i;
-									enemy_y = button_pos_y + i;
-								}
-							}
-						}
-						if (team > 0 || enemies > 1) {
-							// dont do the move
-							success = false;
-						} else {
-							// do the move
-							// kill enemy
-							game_field[enemy_x][enemy_y] = 0;
-							// move player
-							game_field[button_pos_x][button_pos_y] = 0;
-							game_field[move_pos_x][move_pos_y] = getActivePlayer() + 2;
-							success = true;
-						}
-					} else {// field not free
-						success = false;
-					}
-				} else {// invalid move direction
-					success = false;
-				}
-			}
+
+			if (e.getButton().equals(MouseButton.PRIMARY))
+				// click on field function
+				clickOnField(btnIdx);
+			else if (e.getButton().equals(MouseButton.SECONDARY))
+				removeClickOnField(btnIdx);
+
+		});
+	}
+
+	/**
+	 * Function that starts if a player clicks on a certain (idx related) button
+	 * (game field)
+	 * 
+	 * @param idx identifies the button (game field) the player clicked on
+	 */
+	private void clickOnField(int idx) {
+		LOGGER.info("User [{}] clicks on Button [{}]", getActivePlayer().getName(), idx);
+
+		// no button selected --> user wants to select a field
+		if (!buttonSelected()) {
+			selectFigure(idx);
+			return;
 		}
 
-		// player1 became king?
-		if (move_pos_y == 8 && getActivePlayer() == 1 && success == true) {
-			game_field[move_pos_x][move_pos_y] = 3;
-		}
-		// player2 became king?
-		if (move_pos_y == 1 && getActivePlayer() == 2 && success == true) {
-			game_field[move_pos_x][move_pos_y] = 4;
+		// save old and new position
+		int oldX = BasicGameFunctionsHelper.giveXY(selectedButton[0])[0];
+		int newX = BasicGameFunctionsHelper.giveXY(idx)[0];
+		int oldY = BasicGameFunctionsHelper.giveXY(selectedButton[0])[1];
+		int newY = BasicGameFunctionsHelper.giveXY(idx)[1];
+
+		LOGGER.info("User [{}] wants to move his selected figure from [{}|{}] (val={}) to [{}|{}] (val={})",
+				getActivePlayer().getName(), oldX, oldY, getVal(oldX, oldY), newX, newY, getVal(newX, newY));
+
+		// field already selected, player tries to make a move
+		if (!tryMove(oldX, oldY, newX, newY, getActivePlayer())) {
+			// show information
+			infoUser("Can not move player!\nInvalid move!");
+
+			LOGGER.warn("Cannot perform move! Invalid action: field blocked or invalid movement.");
+
+			// unselect button
+			unselectButton();
+			return;
 		}
 
-		printField();
+		// move seems to be valid --> make the move
+		makeMove(oldX, oldY, newX, newY, getActivePlayer());
+
+		// deselect button
+		unselectButton();
+
+		// check if the game has ended
+		if (checkEnd()) {
+			gameActive = false;
+			return;
+		}
+
+		// end the move --> switch player
+		switchPlayer();
+	}
+
+	/**
+	 * Selects the field of a figure.</br>
+	 * -visually (setStyle)</br>
+	 * -internally (@selectedButton)</br>
+	 * 
+	 * @param idx Index of the button the user clicked on to select.
+	 */
+	private void selectFigure(int idx) {
+		LOGGER.info("{} wants to select field [{}]", getActivePlayer().getName(), idx);
+		// correct button clicked?
+		int x = BasicGameFunctionsHelper.giveXY(idx)[0];
+		int y = BasicGameFunctionsHelper.giveXY(idx)[1];
+
+		if (BasicGameFunctionsHelper.isPlayerField(x, y, gamefield, getActivePlayer().getId())) {
+			// visually display the selection
+			buttons[idx].setStyle(getActivePlayer().getSelection());
+
+		} else if (getVal(x, y) <= 0) {
+			// nothing, player wanted to select empty field
+			LOGGER.warn("No figure on field [{}] with field value={}.", idx, getVal(x, y));
+			return;
+		} else {
+			// user wanted to select enemy
+			LOGGER.warn("Enemy figure on field [{}] with field value={}.", idx, getVal(x, y));
+			infoUser("Player " + getActivePlayer().getName() + " is active!\nMake your move!");
+			return;
+		}
+
+		// set (save) the selected button
+		selectedButton[0] = idx;
+		selectedButton[1] = getActivePlayer().getId();
+		LOGGER.info("Field selected!");
+	}
+
+	/**
+	 * Click event for right mouse button on game field
+	 * 
+	 * @param idx identifies the button (game field) the player clicked on
+	 */
+	private void removeClickOnField(int idx) {
+		if (selectedButton[0] != idx)
+			return;
+
+		unselectButton();
+	}
+
+	/**
+	 * Unselects the currently selected button (globally specified).</br>
+	 * -visually through button style</br>
+	 * -internally through global variable</br>
+	 */
+	private void unselectButton() {
+		LOGGER.info("Removed field selection on [{}].", selectedButton[0]);
+		buttons[selectedButton[0]].setStyle(Player.getNonSelection());
+		selectedButton[0] = 0;
+		selectedButton[1] = 0;
+	}
+
+	/**
+	 * Checks if the move to the new field is valid (does check the field, actually
+	 * moves nothing)
+	 * 
+	 * @param oldX figures old x position
+	 * @param oldY figures old y position
+	 * @param newX figures new x position
+	 * @param newY figures new y position
+	 * @return true or false, depending on if the move is valid or not (depends not
+	 *         on if the position is blocked)
+	 */
+	private boolean tryMove(int oldX, int oldY, int newX, int newY, Player player) {
+		// check if the field to move to is blocked
+		if (checkIfFieldBlocked(newX, newY, player))
+			return false;
+
+		// check for correct direction
+		if (!BasicGameFunctionsHelper.isValidDirection(oldX, oldY, newX, newY, getVal(oldX, oldY), player))
+			return false;
+
+		// check for correct distance && surrounding enemy
+		if (!BasicGameFunctionsHelper.isValidDistance(oldX, oldY, newX, newY, gamefield, player))
+			return false;
+
+		// check king jump
+		return (BasicGameFunctionsHelper.isValidJump(oldX, oldY, newX, newY, gamefield, player));
+	}
+
+	/**
+	 * Internally makes the move on the gamefield.</br>
+	 * Removes possibly killed enemies.</br>
+	 * Visually updates the players figure positions.</br>
+	 * Saves the last move.</br>
+	 * 
+	 * @param oldX   x position of the old field
+	 * @param oldY   y position of the old field
+	 * @param newX   x position of the new field
+	 * @param newY   y position of the new field
+	 * @param player the player that wants to make
+	 */
+	private void makeMove(int oldX, int oldY, int newX, int newY, Player player) {
+		// set variables to indicate the last move
+		lastMove[0] = oldX;
+		lastMove[1] = oldY;
+		lastMove[2] = newX;
+		lastMove[3] = newY;
+
+		gamefield[newX][newY] = getVal(oldX, oldY);
+		gamefield[oldX][oldY] = 0;
+
+		// check if the player gets a queen
+		if (newY == player.getQueenLine() && gamefield[newX][newY] < 3)
+			gamefield[newX][newY] = player.getId() + 2;
+
+		// remove enemy if jump over
+		removeEnemyOnMove(oldX, oldY, newX, newY, player);
+
 		setPlayers();
+		LOGGER.info("Valid move, [x:{},y:{}] is now val=0 and [x:{},y:{}] is now val={}", oldX, oldY, newX, newY,
+				BasicGameFunctionsHelper.giveIndex(newX, newY));
+	}
 
-		if (success)
+	/**
+	 * Removes an enemy figure from the gamefield from the evidence of a player
+	 * move.</br>
+	 * This should only be called when the move is actually made!
+	 * 
+	 * @param oldX   x position of the old field
+	 * @param oldY   y position of the old field
+	 * @param newX   x position of the new field
+	 * @param newY   y position of the new field
+	 * @param player The player that makes the move.
+	 */
+	private void removeEnemyOnMove(int oldX, int oldY, int newX, int newY, Player player) {
+		// distances to new position
+		int xDist = newX - oldX;
+		int yDist = newY - oldY;
+
+		// moving directions
+		int xDir = xDist / abs(xDist);
+		int yDir = yDist / abs(yDist);
+
+		int dist = abs(xDist); // doesn't matter if x or yDist as they have to be the same
+
+		// distance of 1 jumps not over enemy
+		if (dist == 1)
+			return;
+
+		// go through all the fields within the distance and kill the enemy
+		// note that there can only be one enemy in the way (otherwise move would be
+		// invalid) so kill the first and continue
+		int x = oldX;
+		int y = oldY;
+		while (dist >= 0) {
+			dist--;
+			x += xDir;
+			y += yDir;
+			if (isPlayerField(x, y, getOppositePlayer(player))) {
+				gamefield[x][y] = 0;
+				getOppositePlayer(player).removeFigure();
+				LOGGER.info("Removed enemy figure on x: {}, y: {}", x, y);
+				return;
+			}
+		}
+
+	}
+
+	/**
+	 * Returns the absolute value of z.
+	 * 
+	 * @param z
+	 */
+	public int abs(int z) {
+		return BasicGameFunctionsHelper.abs(z);
+	}
+
+	/**
+	 * Function to indicate whether this is the referred players field or not.
+	 * 
+	 * @param posX   the position x to be checked
+	 * @param posY   the position y to be checked
+	 * @param player the corresponding player to be checked
+	 * 
+	 * @return true if this is a field of the referred player, false if not
+	 */
+	private boolean checkIfFieldBlocked(int x, int y, Player player) {
+		return BasicGameFunctionsHelper.checkIfFieldBlocked(x, y, gamefield, player);
+	}
+
+	/**
+	 * Function to indicate whether this is the referred players field or not.
+	 * 
+	 * @param x      the position x to be checked
+	 * @param y      the position y to be checked
+	 * @param player the corresponding player to be checked
+	 * @return true if it is, false if it isn't
+	 */
+	private boolean isPlayerField(int x, int y, Player player) {
+		return BasicGameFunctionsHelper.isPlayerField(x, y, gamefield, player.getId());
+	}
+
+	/**
+	 * Visually updates active status and figures left (with name).
+	 */
+	private void updateActiveLabel() {
+
+		// update name and figures left visually
+		player1LeftLabel.setText(player1.getName() + " has left: " + player1.getFiguresLeft());
+		player2LeftLabel.setText(player2.getName() + " has left: " + player2.getFiguresLeft());
+
+		// update active status visually
+		active1Label.setBackground(player1.getStatusBackground());
+		active2Label.setBackground(player2.getStatusBackground());
+
+	}
+
+	/**
+	 * User clicks on start button to either start or restart the game.
+	 */
+	public void startButtonClick() {
+		if (gameActive) {
+			LOGGER.info("{} clicked on reset. Ending the game!", getActivePlayer().getName());
+			startButton.setText(BUTTON_START_TEXT);
+			gameActive = false;
+			doubleButton.setDisable(true);
+			infoLabel.setText("PRESS START");
+			player1.setActive(false);
+			player2.setActive(false);
+			resetGlobalVars();
+			updateActiveLabel();
+			setPlayers();
+		} else {
+			LOGGER.info("Starting the game...");
+			startButton.setText("RE" + BUTTON_START_TEXT);
+			infoLabel.setText("LET'S PLAY");
+			gameActive = true;
+			doubleButton.setDisable(false);
+			setPlayers();
+			setRandomPlayerActive();
+			// activity label
+			updateActiveLabel();
+			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
+					player2.getName(), getActivePlayer().getId());
+		}
+	}
+
+	/**
+	 * Checks if the game should end.</br>
+	 * Therefore checks if the are figures of each player left. </br>
+	 * </br>
+	 * Also pops up a window to display a message.
+	 * 
+	 * @return true if the game should end, false if not
+	 */
+	public boolean checkEnd() {
+		Player winner = null;
+
+		if (player1.getFiguresLeft() == 0)
+			winner = player1;
+
+		if (player2.getFiguresLeft() == 0)
+			winner = player2;
+
+		if (winner != null) {
+			PopUp popUp = new PopUp();
+			popUp.createWinningPopUp("Player: " + winner.getName() + "won");
+			popUp.showPopUp();
 			return true;
+		}
 
 		return false;
 	}
 
-	public boolean checkEnd() {
-		int player1 = 0;
-		int player2 = 0;
-		for (int i = 1; i < 9; i++) {
-			for (int k = 1; k < 9; k++) {
-				if (game_field[k][i] == 1 || game_field[k][i] == 3) {
-					player1++;
-				} else if (game_field[k][i] == 2 || game_field[k][i] == 4) {
-					player2++;
-				}
-			}
-		}
-		if (player1 == 0) {
-			// player 2 won
-			popUp(true, false, "2");
-			return true;
-		} else if (player2 == 0) {
-			// player 1 won
-			popUp(true, false, "1");
-			return true;
-		} else {
-			return false;
-		}
-	}
-
 	/**
-	 * Returns the currently inactive player
+	 * Returns the opposite player
 	 * 
-	 * @return
+	 * @param player the player you want the opposite from
+	 * @return Player-Object
 	 */
-	public int getInActivePlayer() {
-		if (player1_active)
-			return 2;
-		if (player2_active)
-			return 1;
-		return -1;
+	public Player getOppositePlayer(Player player) {
+		if (player == player1)
+			return player2;
+		else
+			return player1;
 	}
 
 	/**
 	 * Returns the currently active player
 	 * 
-	 * @return
+	 * @return currently inactive player object instance
 	 */
-	public int getActivePlayer() {
-		if (player1_active)
-			return 1;
-		if (player2_active)
-			return 2;
-		return -1;
+	public Player getActivePlayer() {
+		if (player1.isActive())
+			return player1;
+		if (player2.isActive())
+			return player2;
+		return null;
 	}
 
 	/**
-	 * prints the current game field</br>
-	 * 1,3 = Player 1</br>
-	 * 2,4 = Player 2</br>
-	 * -1 = Frame</br>
-	 * 0 = No player
+	 * Function to return the field value of a game-field
+	 * 
+	 * @param x position x in gamefield array
+	 * @param y position y in gamefield array
+	 * 
+	 * @return -1 if out of bound, or gamefield[x][y] value
 	 */
-	public void printField() {
-		for (int g = 0; g < 10; g++) {
-			for (int h = 0; h < 10; h++) {
-				System.out.print(game_field[h][g] + "\t");
-			}
-			System.out.println();
-		}
+	private int getVal(int x, int y) {
+		if (x < 1 || x > 8 || y < 1 || y > 8)
+			return -1;
+		else
+			return gamefield[x][y];
 	}
 
 	/**
-	 * Switches the active player state to the other player
+	 * Switches the active player and the visualization of that
 	 */
-	public void switchPlayer() {
-		if (player1_active) {
-			player1_active = false;
-			player2_active = true;
-		} else {
-			player1_active = true;
-			player2_active = false;
-		}
+	private void switchPlayer() {
+		LOGGER.info("Switching active player from {} to {}", getActivePlayer().getName(),
+				getOppositePlayer(getActivePlayer()).getName());
+		player1.switchStatus();
+		player2.switchStatus();
 		updateActiveLabel();
 	}
 
@@ -559,10 +569,7 @@ public class MyController {
 	 * @return
 	 */
 	public boolean buttonSelected() {
-		if (selectedButton[0] == 0 && selectedButton[1] == 0) {
-			return false;
-		}
-		return true;
+		return (selectedButton[0] != 0 && selectedButton[1] != 0);
 	}
 
 	/**
@@ -572,94 +579,38 @@ public class MyController {
 	 * @return
 	 */
 	public boolean buttonSelected(int idx) {
-		if (selectedButton[0] == idx) {
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Function to return the index of a button with given game_field coordinates
-	 * 
-	 * @param x
-	 * @param y
-	 * @return
-	 */
-	public int giveIndex(int x, int y) {
-		if (x % 8 == 0) {
-			return (x * y);
-		} else {
-			y -= 1;
-			return ((y * 8) + x);
-		}
-	}
-
-	/**
-	 * Function to return the coordinates from game_field, according to given button
-	 * index </br>
-	 * [0]= x value </br>
-	 * [1]= y value </br>
-	 * 
-	 * @param idx
-	 * @return int[2]
-	 */
-	public int[] giveXY(int idx) {
-		int[] val = new int[2];
-		if (idx % 8 == 0) {
-			int y = idx / 8;
-			int x = 8;
-			val[0] = x;
-			val[1] = y;
-			return val;
-		} else {
-			int y = (idx / 8);
-			int x = idx - (y * 8);
-			y++;
-			val[0] = x;
-			val[1] = y;
-			return val;
-		}
+		return (selectedButton[0] == idx);
 	}
 
 	/**
 	 * Sets the players on the game field (arranges the rights colors to the right
 	 * buttons)
 	 */
-	public void setPlayers() {
+	private void setPlayers() {
 		int z = 1;
-		for (int i = 1; i < 9; i++) {
-			for (int k = 1; k < 9; k++) {
-				if (i % 2 == 0) {
-					if (k % 2 == 0) {
-						buttons[z].setBackground(white);
-					} else {
-						buttons[z].setBackground(black);
-					}
-				} else {
-					if (k % 2 == 0) {
-						buttons[z].setBackground(black);
-					} else {
-						buttons[z].setBackground(white);
-					}
-				}
-				buttons[z].setStyle(playerNonSelectedButton);
+		for (int y = 1; y < 9; y++) {
+			for (int x = 1; x < 9; x++) {
+				setBackgrounds(x, y, z);
+
+				buttons[z].setStyle(Player.getNonSelection());
 				buttons[z].setGraphic(null);
-				if (game_field[k][i] == 1) {
-					// buttons[z].setBackground(player1);
-					buttons[z].setGraphic(new ImageView(new Image(
-							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString())));
-				} else if (game_field[k][i] == 2) {
-					// buttons[z].setBackground(player2);
-					buttons[z].setGraphic(new ImageView(new Image(
-							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player2.png").toString())));
-				} else if (game_field[k][i] == 3) {
-					buttons[z].setBackground(player1D);
-					buttons[z].setGraphic(new ImageView(new Image(
-							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString())));
-				} else if (game_field[k][i] == 4) {
-					buttons[z].setBackground(player2D);
-					buttons[z].setGraphic(new ImageView(new Image(
-							getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player2.png").toString())));
+
+				// 3 should do the same like 1
+				switch (gamefield[x][y]) {
+				case 3:
+					buttons[z].setBackground(player1.getQueenBackground());
+				case 1:
+					buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer1IMG()));
+					break;
+
+				case 4:
+					buttons[z].setBackground(player2.getQueenBackground());
+				case 2:
+					buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer2IMG()));
+					break;
+
+				default:
+					break;
 				}
 				z++;
 			}
@@ -667,115 +618,86 @@ public class MyController {
 	}
 
 	/**
-	 * Pops up a new window with certain game information
+	 * Sets the backgrounds on the game field (arranges the rights colors to the
+	 * right buttons)
+	 * 
+	 * @param x Position x in gamefield
+	 * @param y Position y in gamefield
+	 * @param z Button Index
 	 */
-	public void popUp(boolean win, boolean input, String info) {
-		Stage popUp = new Stage();
-		popUp.initModality(Modality.APPLICATION_MODAL);
-		popUp.setMinHeight(200);
-		popUp.setMinWidth(300);
-		popUp.getIcons()
-				.add(new Image(getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString()));
-		Label label = new Label();
-		label.setFont(new Font("Berlin Sans FB", 20));
-		label.setTextAlignment(TextAlignment.CENTER);
-		label.setStyle("-fx-text-fill: linear-gradient(to top, #ffcc00, #fbff02);");
-		VBox vBox = new VBox();
-		if (win) {
-			popUp.setTitle("Game Over!");
-			if (player1_active)
-				label.setText("Player " + player2 + " won!\nThank you for playing, have a nice day!");
-			if (player2_active)
-				label.setText("Player " + player1 + " won!\nThank you for playing, have a nice day!");
-			vBox.getChildren().add(label);
-		} else if (input) {
-			label.setText("Enter Name:");
-			TextField text1 = new TextField();
-			text1.setPromptText("Player 1");
-			text1.setFont(label.getFont());
-			Label label2 = new Label("Enter Name:");
-			label2.setStyle(label.getStyle());
-			label2.setFont(label.getFont());
-			TextField text2 = new TextField();
-			text2.setPromptText("Player 2");
-			text2.setFont(label.getFont());
-			Button button = new Button("Proceed");
-			button.setFont(label.getFont());
-			button.setStyle(startButton.getStyle());
-			button.setOnMouseClicked(new EventHandler<MouseEvent>() {
-				@Override
-				public void handle(MouseEvent event) {
-					player1 = text1.getText().trim();
-					player2 = text2.getText().trim();
-					popUp.close();
-				}
-			});
-			vBox.getChildren().addAll(label, text1, label2, text2, button);
+	private void setBackgrounds(int x, int y, int z) {
+		if (y % 2 == 0) {
+			if (x % 2 == 0) {
+				buttons[z].setBackground(WHITE);
+			} else {
+				buttons[z].setBackground(BLACK);
+			}
 		} else {
-			vBox.getChildren().add(label);
-			popUp.setTitle("Attention");
-			label.setText("" + info);
+			if (x % 2 == 0) {
+				buttons[z].setBackground(BLACK);
+			} else {
+				buttons[z].setBackground(WHITE);
+			}
 		}
-
-		vBox.setStyle(
-				"-fx-background-color: radial-gradient(center 50.0% 50.0%, radius 100.0%, #242424, #434343, #898989);");
-		vBox.setAlignment(Pos.CENTER);
-		Scene scene = new Scene(vBox);
-		popUp.setScene(scene);
-		popUp.showAndWait();
 	}
 
 	/**
-	 * Creates an int[][] array representing the game field </br>
-	 * -1 represents the frame of the game field </br>
-	 * 0 represents no player </br>
-	 * 1 represents player 1 </br>
-	 * 2 represents player 2 </br>
-	 * 3 represents player 1, king </br>
-	 * 4 represents player 2, king
+	 * Resets all the global values and creates a fresh new gamefield in order to
+	 * restart the game
 	 */
-	public void prepareGameField() {
-		game_field = new int[10][10];
+	private void resetGlobalVars() {
+		selectedButton[0] = 0;
+		selectedButton[1] = 0;
+		lastMove[0] = 0;
+		lastMove[1] = 0;
+		lastMove[2] = 0;
+		lastMove[3] = 0;
+		gamefield = BasicGameFunctionsHelper.createGamefield();
+		LOGGER.info("Reset global variables, created new gamefield!");
+	}
 
-		for (int y = 1; y < 9; y++) {
-			for (int x = 1; x < 9; x++) {
-				if (y % 2 == 0) {
-					if (x % 2 == 0) {
-						game_field[x][y] = 0;
-					} else {
-						if (y < 4) {
-							game_field[x][y] = 1;
-						} else if (y > 5) {
-							game_field[x][y] = 2;
-						}
-					}
-				} else {
-					if (x % 2 == 0) {
-						if (y < 4) {
-							game_field[x][y] = 1;
-						} else if (y > 5) {
-							game_field[x][y] = 2;
-						}
-					} else {
-						game_field[x][y] = 0;
-					}
-				}
-			}
+	/**
+	 * Pops up a window that asks for player name input
+	 */
+	private void askForPlayers() {
+		LOGGER.info("Asking for players...");
+		if (gameActive) {
+			infoUser("Game is already active!\nEnd the game!");
+			return;
+		}
+		PopUp playerSet = new PopUp();
+		playerSet.createInputPopUp("Player1", "Player2");
+		List<Optional<String>> players = playerSet.showInputPopUp();
+		player1 = new Player(1, players.get(0));
+		player2 = new Player(2, players.get(1));
+
+		updateActiveLabel();
+	}
+
+	/**
+	 * Sets one of the two players active
+	 */
+	private void setRandomPlayerActive() {
+		SecureRandom rnd = new SecureRandom();
+		if (rnd.nextInt(2) == 0) {
+			player1.setActive(true);
+			player2.setActive(false);
+		} else {
+			player1.setActive(false);
+			player2.setActive(true);
 		}
 
-		// print field && initialize the frame with -1 (0, 9)
-		for (int g = 0; g < 10; g++) {
-			for (int h = 0; h < 10; h++) {
-				if (g == 0 || g == 9) {
-					game_field[h][g] = -1;
-				}
-				if (h == 0 || h == 9) {
-					game_field[h][g] = -1;
-				}
-				System.out.print(game_field[h][g] + "\t");
-			}
-			System.out.println();
-		}
+	}
+
+	/**
+	 * Shows an information pop up
+	 * 
+	 * @param msg the Message to be shown
+	 */
+	private void infoUser(String msg) {
+		PopUp info = new PopUp();
+		info.createInfoPopUp(msg);
+		info.showPopUp();
 	}
 
 	/**
@@ -784,24 +706,24 @@ public class MyController {
 	 * @return Index of qualified (selected button)
 	 */
 	public int checkDoubleJump() {
-		int x = lastMove[0];
-		int y = lastMove[1];
+		int x = lastMove[2];
+		int y = lastMove[3];
 
-		if (game_field[x][y]==3||game_field[x][y]==4) {
-			popUp(false,false,"Kings shall not double jump!");
+		if (gamefield[x][y] == 3 || gamefield[x][y] == 4) {
+			infoUser("Kings shall not double jump!");
 			return 0;
 		}
-		
-		if (game_field[x][y] == getActivePlayer() || game_field[x][y] == getActivePlayer() + 2) {
-			if (getActivePlayer() == 1) {
-				if ((game_field[x + 1][y + 1] == 2 || game_field[x + 1][y + 1] == 4)
-						|| (game_field[x - 1][y + 1] == 2 || game_field[x - 1][y + 1] == 4)) {
-					return giveIndex(x, y);
+
+		if (gamefield[x][y] == getActivePlayer().getId() || gamefield[x][y] == getActivePlayer().getId() + 2) {
+			if (getActivePlayer().getId() == 1) {
+				if ((gamefield[x + 1][y + 1] == 2 || gamefield[x + 1][y + 1] == 4)
+						|| (gamefield[x - 1][y + 1] == 2 || gamefield[x - 1][y + 1] == 4)) {
+					return BasicGameFunctionsHelper.giveIndex(x, y);
 				}
 			} else {
-				if ((game_field[x + 1][y - 1] == 1 || game_field[x + 1][y - 1] == 3)
-						|| (game_field[x - 1][y - 1] == 1 || game_field[x - 1][y - 1] == 3)) {
-					return giveIndex(x, y);
+				if ((gamefield[x + 1][y - 1] == 1 || gamefield[x + 1][y - 1] == 3)
+						|| (gamefield[x - 1][y - 1] == 1 || gamefield[x - 1][y - 1] == 3)) {
+					return BasicGameFunctionsHelper.giveIndex(x, y);
 				}
 			}
 		}
@@ -814,27 +736,39 @@ public class MyController {
 		if (var > 0 && var < 82) {
 			// selectButton
 			selectedButton[0] = var;
-			selectedButton[1] = getActivePlayer();
+			selectedButton[1] = getActivePlayer().getId();
 			// visually
 			if (selectedButton[1] == 1)
-				buttons[var].setStyle(player1SelectedButton);
+				buttons[var].setStyle(player1.getSelection());
 			if (selectedButton[1] == 2)
-				buttons[var].setStyle(palyer2SelectedButton);
+				buttons[var].setStyle(player2.getSelection());
 		} else {
 			switchPlayer();
-			popUp(false, false, "No double jump possible!");
+			infoUser("No double jump possible!");
 			return;
 		}
 	}
 
 	public void minButtonClick() {
-		Stage tempStage = (Stage) mypane.getScene().getWindow();
+		Stage tempStage = (Stage) mainPane.getScene().getWindow();
 		tempStage.setIconified(true);
 	}
 
+	/**
+	 * Button to close the application
+	 */
 	public void closeButtonClick() {
-		Stage temp = (Stage) mypane.getScene().getWindow();
-		temp.close();
-		System.exit(0);
+		Stage temp = (Stage) mainPane.getScene().getWindow();
+
+		if (temp != null) {
+			LOGGER.warn("Someone closed the application on exit button.");
+			LOGGER.info("==============================================");
+			LOGGER.info("=====================END======================");
+			LOGGER.info("==============================================");
+
+			temp.close();
+			System.exit(0);
+		} else
+			LOGGER.error("Could not close application on by exit button!");
 	}
 }

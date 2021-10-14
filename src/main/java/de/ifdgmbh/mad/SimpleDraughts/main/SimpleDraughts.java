@@ -1,53 +1,60 @@
+/* 
+ * Copyright (c) 2021 iFD GmbH Chemnitz http://www.ifd-gmbh.com
+ */
 package de.ifdgmbh.mad.SimpleDraughts.main;
 
+import java.net.URISyntaxException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
 import javafx.application.Application;
-import javafx.event.EventHandler;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.image.Image;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
+/**
+ * Main class for simple draughts game.
+ * 
+ * @author MAD
+ *
+ */
 public class SimpleDraughts extends Application {
-	private double xOffset = 0;
-	private double yOffset = 0;
 
+	static final Logger LOGGER = LoggerFactory.getLogger(SimpleDraughts.class);
+
+	/**
+	 * Loads the in .fxml file defined scene and applies it to the stage that is
+	 * about to open
+	 */
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-		Parent root = FXMLLoader.load(getClass().getResource("Draughts.fxml"));
-		Scene myScene = new Scene(root);
-		primaryStage.initStyle(StageStyle.TRANSPARENT);
-		myScene.setFill(Color.TRANSPARENT);
-		root.setOnMousePressed(new EventHandler<MouseEvent>() {
-			@Override
-			public void handle(MouseEvent event) {
-				xOffset = event.getSceneX();
-				yOffset = event.getSceneY();
-			}
-		});
-		root.setOnMouseDragged(new EventHandler<MouseEvent>() {
-			@Override
-			public void handle(MouseEvent event) {
-				if (yOffset < 26) {
-					primaryStage.setX(event.getScreenX() - xOffset);
-					primaryStage.setY(event.getScreenY() - yOffset);
-				}
-			}
-		});
+		FxmlOpener newFXML = new FxmlOpener(FileProvider.getGameFileURL(), 0, null,
+				FileProvider.getGameStyleFileURL().toString());
 
-		primaryStage.setScene(myScene);
-		primaryStage.getIcons()
-				.add(new Image(getClass().getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toString()));
-		primaryStage.getScene().getStylesheets().add(getClass().getResource("StyleFile.css").toString());
-		primaryStage.setTitle("SimpleSudoku");
-		primaryStage.setResizable(false);
-		primaryStage.show();
+		// open
+		if (!newFXML.open()) {
+			LOGGER.error("Error on opening file!");
+		} else {
+			LOGGER.info("Success...");
+		}
 	}
 
+	/**
+	 * Application start point
+	 * 
+	 * @param args
+	 */
 	public static void main(String[] args) {
+		for (int i = 1; i < 5; i++)
+			LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+
+		try {
+			FileProvider.loadFiles();
+			ImageProvider.loadFiles();
+		} catch (FileLoadingException | URISyntaxException e) {
+			LOGGER.error("", e);
+			return;
+		}
 		launch(args);
 	}
 
