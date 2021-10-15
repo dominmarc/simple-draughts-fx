@@ -63,6 +63,8 @@ public class FxmlOpener {
 		this.topHeight = topHeight;
 		this.icon = icon;
 		this.style = style;
+		this.fxmlFile = fxmlFile;
+
 		if (FileProvider.isLoaded())
 			this.loader = new FXMLLoader(fxmlFile);
 		else
@@ -124,7 +126,7 @@ public class FxmlOpener {
 				this.stage.getScene().getStylesheets().add(style);
 
 		} catch (IOException e) {
-			LOGGER.error("IOException on building fxml opener on file [{}] with: {}", fxmlFile, e.getMessage());
+			LOGGER.error("IOException building fxml opener on file [{}] with: {}", fxmlFile, e.getMessage());
 			return false;
 		}
 		return true;

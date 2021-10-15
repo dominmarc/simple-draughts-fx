@@ -5,6 +5,7 @@ package de.ifdgmbh.mad.SimpleDraughts.players;
 
 import java.util.Optional;
 
+import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
 import javafx.geometry.Insets;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
@@ -20,6 +21,7 @@ public class Player {
 
 	private String name;
 	private boolean active;
+	private boolean doubleJumpMode = false;
 	private int id;
 	private int figuresLeft;
 	private int queenLine;
@@ -28,6 +30,8 @@ public class Player {
 	static final String NON_SELECTION = "-fx-border-color: #000000; -fx-border-width: 0px;";
 	static final Background RED = new Background(new BackgroundFill(Color.RED, null, null));
 	static final Background GREEN = new Background(new BackgroundFill(Color.GREEN, null, null));
+
+	final static DraughtsLogger LOGGER = DraughtsLogger.getLogger(Player.class);
 
 	/**
 	 * Constructor
@@ -160,6 +164,22 @@ public class Player {
 	 */
 	public int getQueenLine() {
 		return queenLine;
+	}
+
+	/**
+	 * Checks if player should be able to double jump.
+	 * 
+	 * @return
+	 */
+	public boolean isDoubleJumpMode() {
+		return doubleJumpMode;
+	}
+
+	public void setDoubleJumpMode(boolean doubleJumpMode) {
+		if (doubleJumpMode != this.doubleJumpMode) {
+			this.doubleJumpMode = doubleJumpMode;
+			LOGGER.info("Setting double jump mode of player: {} to: {}", this.name, this.doubleJumpMode);
+		}
 	}
 
 }

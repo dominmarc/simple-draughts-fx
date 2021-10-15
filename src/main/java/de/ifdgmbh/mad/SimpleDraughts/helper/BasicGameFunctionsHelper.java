@@ -3,7 +3,18 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
 
 /**
  * Helper Class for draughts game by MAD
@@ -25,6 +36,115 @@ public class BasicGameFunctionsHelper {
 	}
 
 	/**
+	 * Exports the current game field to a file
+	 * 
+	 * @param gamefield
+	 * @return
+	 */
+	public static String tryExport(int[][] gamefield) {
+		LOGGER.info("User wants to export the gamefield...");
+		String returnStr = "";
+		// create dialog
+		Path gameFile = null;
+		FileChooser fileChooser = new FileChooser();
+		fileChooser.setTitle("Save your file!");
+		Stage mystage = null;
+		fileChooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("Gamefield", "*.field"));
+
+		// open dialog
+		File saveFile = fileChooser.showSaveDialog(mystage);
+		// check if dialog returned something
+		if (saveFile == null) {
+			LOGGER.warn("User selected no file!");
+			return "No file selected!";
+		}
+		// ensure existence
+		gameFile = saveFile.toPath();
+		if (!Files.exists(gameFile)) {
+			try {
+				Path tmpFile = Files.createFile(gameFile);
+				gameFile = tmpFile;
+			} catch (IOException e) {
+				LOGGER.error("Error saving file: [{}] = {}: {}", gameFile.getFileName(), e.getClass().getName(),
+						e.getMessage());
+				return "Error on saving file!";
+			}
+		}
+		// write to created file
+		BufferedWriter buffW = null;
+		try {
+			buffW = Files.newBufferedWriter(gameFile, StandardCharsets.UTF_8, StandardOpenOption.CREATE);
+			buffW.write(buildFieldString(gamefield));
+			buffW.close();
+			LOGGER.info("Successfully saved file: {}", gameFile);
+			return ("Successfully saved file: " + gameFile.getFileName());
+		} catch (IOException e) {
+			// Buffered writer problem
+			returnStr = ("Error on writing to your specified file!\nYou might try a different location!");
+			LOGGER.error("Error on writing to file: [{}] = {}: {}", gameFile, e.getClass().getName(), e.getMessage());
+		} finally {
+			try {
+				if (buffW != null)
+					buffW.close();
+			} catch (IOException e) {
+				LOGGER.warn("Could not close Buffered Reader! = {}", e.getMessage());
+			}
+		}
+		return returnStr;
+	}
+
+	/**
+	 * 
+	 * @param gamefield
+	 * @return
+	 */
+	public static String buildFieldString(int[][] gamefield) {
+		if (gamefield == null)
+			return "null";
+
+		if (gamefield.length == 0)
+			return "0";
+
+		StringBuilder field = new StringBuilder();
+		for (int g = 0; g < 10; g++) {
+			for (int h = 0; h < 10; h++) {
+				field.append((gamefield[h][g] + " "));
+			}
+			field.append("\n");
+		}
+		return field.toString();
+	}
+
+	/**
+	 * Checks whether the gamefield is valid or not.
+	 * 
+	 * @param gamefield the gamefield to check
+	 * 
+	 * @return true or false, depending on the validity of the gamefield
+	 */
+	public static boolean checkGamefieldValidity(int[][] gamefield) {
+		ArrayList<Integer> player1 = new ArrayList<>();
+		ArrayList<Integer> player2 = new ArrayList<>();
+
+		for (int y = 1; y < 9; y++) {
+			for (int x = 1; x < 9; x++) {
+				if (gamefield[x][y] == 1 || gamefield[x][y] == 3) {
+					player1.add(gamefield[x][y]);
+				} else if (gamefield[x][y] == 2 || gamefield[x][y] == 4) {
+					player2.add(gamefield[x][y]);
+				}
+			}
+		}
+
+		if (player1.size() > 12 || player2.size() > 12 || player1.isEmpty() || player2.isEmpty())
+			return false;
+		
+		//TODO
+
+		return false;
+	}
+
+	/**
 	 * Checks if the new position is free to move to (just this field)
 	 * 
 	 * @param x         figures new x position
@@ -38,6 +158,110 @@ public class BasicGameFunctionsHelper {
 			return true;
 
 		return (gamefield[x][y] != 0);
+	}
+
+	/**
+	 * Checks if the move to the new field is valid (does check the field, actually
+	 * moves nothing)
+	 * 
+	 * @param oldX      figures old x position
+	 * @param oldY      figures old y position
+	 * @param newX      figures new x position
+	 * @param newY      figures new y position
+	 * @param gamefield the current gamefield
+	 * @param player    the player that the move refers to
+	 * 
+	 * @return true or false, depending on if the move is valid or not (depends not
+	 *         on if the position is blocked)
+	 */
+	public static boolean tryMove(int oldX, int oldY, int newX, int newY, int[][] gamefield, Player player) {
+		// check if the field to move to is blocked
+		if (checkIfFieldBlocked(newX, newY, gamefield, player))
+			return false;
+
+		// check for correct direction
+		if (!BasicGameFunctionsHelper.isValidDirection(oldX, oldY, newX, newY, gamefield[oldX][oldY], player))
+			return false;
+
+		// check for correct distance && surrounding enemy
+		if (!BasicGameFunctionsHelper.isValidDistance(oldX, oldY, newX, newY, gamefield, player))
+			return false;
+
+		// check king jump
+		return (BasicGameFunctionsHelper.isValidJump(oldX, oldY, newX, newY, gamefield, player));
+	}
+
+	/**
+	 * Looks for a double jump opportunity of the referenced player.
+	 * 
+	 * @param posX      the position x value to check
+	 * @param posY      the position y value to check
+	 * @param gamefield the current gamefield
+	 * @param player    that should be checked
+	 * 
+	 * @return true or false, depending on if the player has an available double
+	 *         jump opportunity
+	 */
+	public static boolean lookForDouble(int posX, int posY, int[][] gamefield, Player player) {
+
+		// go through all fields
+		for (int y = 1; y < 9; y++) {
+			for (int x = 1; x < 9; x++) {
+				// try a move to that field
+				if (tryMove(posX, posY, x, y, gamefield, player)) {
+					// check if you passed an enemy (you can max. pass 1, as isValidJump() in
+					// tryMove() permits more than one)
+					if (didPassEnemy(posX, posY, x, y, gamefield, player))
+						return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks if the player kills an enemy figure with his move.
+	 * 
+	 * @param oldX      his old position
+	 * @param oldY      his old position
+	 * @param newX      his new position
+	 * @param newY      his new position
+	 * @param gamefield the current gamefield
+	 * @param player    the player that makes the move
+	 * 
+	 * @return true or false, depending if he kills an enemy figure or not
+	 */
+	private static boolean didPassEnemy(int oldX, int oldY, int newX, int newY, int[][] gamefield, Player player) {
+		// distances to new position
+		int xDist = newX - oldX;
+		int yDist = newY - oldY;
+
+		// moving directions
+		int xDir = xDist / abs(xDist);
+		int yDir = yDist / abs(yDist);
+
+		int dist = abs(xDist); // doesn't matter if x or yDist as they have to be the same
+
+		// distance of 1 jumps not over enemy
+		if (dist == 1)
+			return false;
+
+		// go through all the fields within the distance and kill the enemy
+		// note that there can only be one enemy in the way (otherwise move would be
+		// invalid) so kill the first and continue
+		int x = oldX;
+		int y = oldY;
+		while (dist > 0) {
+			dist--;
+			x += xDir;
+			y += yDir;
+			if (isPlayerField(x, y, gamefield, getOpponentID(player))) {
+				LOGGER.info("Double-jumpable enemy figure on x: {}, y: {}; moving to x: {}, y: {}", x, y, newX, newY);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -56,6 +280,10 @@ public class BasicGameFunctionsHelper {
 	 * @return true if the direction is correct, false if not
 	 */
 	public static boolean isValidDirection(int oldX, int oldY, int newX, int newY, int fieldVal, Player player) {
+		// only diagonal moves require the same distance to x and y
+		if (abs((newX - oldX)) != abs((newY - oldY)))
+			return false;
+
 		// queen movement is valid in both up and down direction
 		if (fieldVal == 3 || fieldVal == 4)
 			return true;
@@ -86,15 +314,9 @@ public class BasicGameFunctionsHelper {
 	 * @return true or false
 	 */
 	public static boolean isValidDistance(int oldX, int oldY, int newX, int newY, int[][] gamefield, Player player) {
-		int xDist = newX - oldX;
-		int yDist = newY - oldY;
-
-		// get abs value
-		if (xDist < 0)
-			xDist *= (-1);
-
-		if (yDist < 0)
-			yDist *= (-1);
+		// get absolute value of distance
+		int xDist = abs((newX - oldX));
+		int yDist = abs((newY - oldY));
 
 		// only diagonal moves require the same distance to x and y
 		if (xDist != yDist)
@@ -157,10 +379,12 @@ public class BasicGameFunctionsHelper {
 		// go through all the fields within the distance and kill the enemy
 		// note that there can only be one enemy in the way (otherwise move would be
 		// invalid) so kill the first and continue
-		while (dist >= 0) {
+		int x = oldX;
+		int y = oldY;
+		while (dist > 0) {
 			dist--;
-			int x = oldX + xDir;
-			int y = oldY + yDir;
+			x += xDir;
+			y += yDir;
 			if (isPlayerField(x, y, gamefield, getOpponentID(player))) {
 				enemyCounter++;
 				if (enemyCounter > 1)

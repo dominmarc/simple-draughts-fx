@@ -3,6 +3,11 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.controller;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +29,7 @@ import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /**
@@ -48,9 +54,15 @@ public class MyController implements IController {
 	/** start button */
 	@FXML
 	Button startButton;
-	/** double button */
+	/** surrender button */
 	@FXML
-	Button doubleButton;
+	Button surrenderButton;
+	/** button to export a gamefield */
+	@FXML
+	Button exportButton;
+	/** button to import a gamefield */
+	@FXML
+	Button importButton;
 	/** Label that shows the player1 name and his figures left */
 	@FXML
 	Label player1LeftLabel;
@@ -69,6 +81,9 @@ public class MyController implements IController {
 	/** shows some game status information */
 	@FXML
 	Label infoLabel;
+	/** label showing the timer */
+	@FXML
+	Label timerLabel;
 
 	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(MyController.class);
 
@@ -96,12 +111,22 @@ public class MyController implements IController {
 	Player player1;
 	Player player2;
 
+	/** the timer value, -1 means not initialized */
+	private int timer = -1;
+
 	// string constants
 	static final String BUTTON_START_TEXT = "START GAME";
 
 	@Override
 	public void initVariable(String value) {
-		// maybe later
+		if (!value.isBlank()) {
+			try {
+				timer = Integer.valueOf(value);
+			} catch (NumberFormatException e) {
+				this.timer = 60;
+				LOGGER.warn("Cannot convert {} to Integer, using 60! : {}", value, e.getMessage());
+			}
+		}
 	}
 
 	@Override
@@ -116,7 +141,6 @@ public class MyController implements IController {
 		updateActiveLabel();
 
 		// set all Buttons
-		doubleButton.setDisable(true);
 		startButton.setText(BUTTON_START_TEXT);
 		LOGGER.info("Building the gamefield...");
 		buttons = new Button[82];
@@ -218,20 +242,34 @@ public class MyController implements IController {
 			LOGGER.warn("Cannot perform move! Invalid action: field blocked or invalid movement.");
 
 			// unselect button
-			unselectButton();
+			if (!getActivePlayer().isDoubleJumpMode())
+				unselectButton();
 			return;
 		}
 
-		// move seems to be valid --> make the move
+		// move seems to be valid --> make the move and if it is a double jump switch
+		// the mode
+		if (getActivePlayer().isDoubleJumpMode()) {
+			getActivePlayer().setDoubleJumpMode(false);
+		}
+
 		makeMove(oldX, oldY, newX, newY, getActivePlayer());
 
-		// deselect button
+		// unselect button
 		unselectButton();
 
 		// check if the game has ended
 		if (checkEnd()) {
 			gameActive = false;
 			return;
+		}
+
+		// check for double jump
+		if ((getActivePlayer().isDoubleJumpMode()) && lookForDouble(newX, newY, getActivePlayer())) {
+			selectFigure(BasicGameFunctionsHelper.giveIndex(newX, newY));
+			return;
+		} else {
+			getActivePlayer().setDoubleJumpMode(false);
 		}
 
 		// end the move --> switch player
@@ -308,20 +346,7 @@ public class MyController implements IController {
 	 *         on if the position is blocked)
 	 */
 	private boolean tryMove(int oldX, int oldY, int newX, int newY, Player player) {
-		// check if the field to move to is blocked
-		if (checkIfFieldBlocked(newX, newY, player))
-			return false;
-
-		// check for correct direction
-		if (!BasicGameFunctionsHelper.isValidDirection(oldX, oldY, newX, newY, getVal(oldX, oldY), player))
-			return false;
-
-		// check for correct distance && surrounding enemy
-		if (!BasicGameFunctionsHelper.isValidDistance(oldX, oldY, newX, newY, gamefield, player))
-			return false;
-
-		// check king jump
-		return (BasicGameFunctionsHelper.isValidJump(oldX, oldY, newX, newY, gamefield, player));
+		return BasicGameFunctionsHelper.tryMove(oldX, oldY, newX, newY, gamefield, player);
 	}
 
 	/**
@@ -346,16 +371,18 @@ public class MyController implements IController {
 		gamefield[newX][newY] = getVal(oldX, oldY);
 		gamefield[oldX][oldY] = 0;
 
-		// check if the player gets a queen
-		if (newY == player.getQueenLine() && gamefield[newX][newY] < 3)
-			gamefield[newX][newY] = player.getId() + 2;
-
-		// remove enemy if jump over
+		// remove enemy if jump over and activate double jump mode
 		removeEnemyOnMove(oldX, oldY, newX, newY, player);
+
+		// check if the player gets a queen
+		if (newY == player.getQueenLine() && gamefield[newX][newY] < 3) {
+			gamefield[newX][newY] = player.getId() + 2;
+			player.setDoubleJumpMode(false);
+		}
 
 		setPlayers();
 		LOGGER.info("Valid move, [x:{},y:{}] is now val=0 and [x:{},y:{}] is now val={}", oldX, oldY, newX, newY,
-				BasicGameFunctionsHelper.giveIndex(newX, newY));
+				getVal(newX, newY));
 	}
 
 	/**
@@ -389,13 +416,14 @@ public class MyController implements IController {
 		// invalid) so kill the first and continue
 		int x = oldX;
 		int y = oldY;
-		while (dist >= 0) {
+		while (dist > 0) {
 			dist--;
 			x += xDir;
 			y += yDir;
 			if (isPlayerField(x, y, getOppositePlayer(player))) {
 				gamefield[x][y] = 0;
 				getOppositePlayer(player).removeFigure();
+				player.setDoubleJumpMode(true);
 				LOGGER.info("Removed enemy figure on x: {}, y: {}", x, y);
 				return;
 			}
@@ -410,19 +438,6 @@ public class MyController implements IController {
 	 */
 	public int abs(int z) {
 		return BasicGameFunctionsHelper.abs(z);
-	}
-
-	/**
-	 * Function to indicate whether this is the referred players field or not.
-	 * 
-	 * @param posX   the position x to be checked
-	 * @param posY   the position y to be checked
-	 * @param player the corresponding player to be checked
-	 * 
-	 * @return true if this is a field of the referred player, false if not
-	 */
-	private boolean checkIfFieldBlocked(int x, int y, Player player) {
-		return BasicGameFunctionsHelper.checkIfFieldBlocked(x, y, gamefield, player);
 	}
 
 	/**
@@ -460,7 +475,6 @@ public class MyController implements IController {
 			LOGGER.info("{} clicked on reset. Ending the game!", getActivePlayer().getName());
 			startButton.setText(BUTTON_START_TEXT);
 			gameActive = false;
-			doubleButton.setDisable(true);
 			infoLabel.setText("PRESS START");
 			player1.setActive(false);
 			player2.setActive(false);
@@ -472,13 +486,110 @@ public class MyController implements IController {
 			startButton.setText("RE" + BUTTON_START_TEXT);
 			infoLabel.setText("LET'S PLAY");
 			gameActive = true;
-			doubleButton.setDisable(false);
 			setPlayers();
 			setRandomPlayerActive();
 			// activity label
 			updateActiveLabel();
 			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
 					player2.getName(), getActivePlayer().getId());
+		}
+	}
+
+	/**
+	 * Button to surrender the game
+	 */
+	public void surrenderButtonClick() {
+		if (!gameActive) {
+			infoUser("Start the game!");
+			return;
+		}
+
+		PopUp popUp = new PopUp();
+		popUp.createWinningPopUp("Player: " + getOppositePlayer(getActivePlayer()).getName() + " won!");
+		popUp.showPopUp();
+		gameActive = false;
+	}
+
+	/**
+	 * Button to export the gamefield to a file
+	 */
+	public void exportButtonClick() {
+		String response = BasicGameFunctionsHelper.tryExport(gamefield);
+		if (!response.isBlank())
+			infoUser(response);
+	}
+
+	/**
+	 * Button to import a gamefield to game.</br>
+	 * This will restart the game!
+	 */
+	public void importButtonClick() {
+		// ask user for restart
+		if (gameActive) {
+			PopUp decision = new PopUp();
+			decision.createDecisionPopUp("This will restart the current game.\nContinue?");
+			if (decision.showPopUp())
+				startButtonClick();
+		}
+
+		LOGGER.info("User wants to import a gamefield...");
+
+		// create dialog
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle("Select your gamefield file!");
+		Stage mystage = null;
+		chooser.getExtensionFilters().addAll(new FileChooser.ExtensionFilter("Gamefield", "*.field"));
+
+		// show dialog, get file to open
+		File gameFile = chooser.showOpenDialog(mystage);
+		if (gameFile == null) {
+			// not able to create file
+			infoUser("Error on opening file!");
+			LOGGER.error("Error on opening a file!");
+			return;
+		}
+
+		// read from file
+		BufferedReader buffR = null;
+		try {
+			buffR = Files.newBufferedReader(gameFile.toPath(), StandardCharsets.UTF_8);
+			String myline = "";
+			int line = 0;
+			while ((myline = buffR.readLine()) != null) {
+				String[] parts = myline.split(" ");
+				for (int i = 0; i < parts.length; i++) {
+					try {
+						gamefield[i][line] = Integer.valueOf(parts[i]);
+					} catch (NumberFormatException e) {
+						LOGGER.error("Error on parsing gamefile: {}, tried to convert: {}.", gameFile.getName(),
+								parts[i]);
+						infoUser("Error on parsing gamefile: " + gameFile.getName() + ".");
+						resetGlobalVars();
+						buffR.close();
+						return;
+					}
+				}
+				line++;
+			}
+			if (!BasicGameFunctionsHelper.checkGamefieldValidity(gamefield)) {
+				LOGGER.warn("Invalid import of gamefield file! Building standard gamefield...");
+				infoUser("Import was not successful.\nTried to import invalid gamefield!");
+				resetGlobalVars();
+				buffR.close();
+				return;
+			}
+			// visually update the gamefield
+			setPlayers();
+			LOGGER.info("Successfully parsed gamefile and updated figure locations!");
+		} catch (IOException e) {
+			LOGGER.warn("Buffered Reader Error! = {}", e.getMessage());
+		} finally {
+			try {
+				if (buffR != null)
+					buffR.close();
+			} catch (IOException e) {
+				LOGGER.warn("Could not close Buffered Reader! = {}", e.getMessage());
+			}
 		}
 	}
 
@@ -507,6 +618,21 @@ public class MyController implements IController {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Looks for a double jump opportunity of the referenced player.
+	 * 
+	 * @param posX   the position x value to check
+	 * @param posY   the position y value to check (where the player makes the
+	 *               double jump from, the second position)
+	 * @param player that should be checked
+	 * 
+	 * @return true or false, depending on if the player has an available double
+	 *         jump opportunity
+	 */
+	public boolean lookForDouble(int posX, int posY, Player player) {
+		return BasicGameFunctionsHelper.lookForDouble(posX, posY, gamefield, player);
 	}
 
 	/**
@@ -699,54 +825,8 @@ public class MyController implements IController {
 	}
 
 	/**
-	 * Checks whether the last player is able to do a double jump or not</br>
-	 * 
-	 * @return Index of qualified (selected button)
+	 * Click on minimize button
 	 */
-	public int checkDoubleJump() {
-		int x = lastMove[2];
-		int y = lastMove[3];
-
-		if (gamefield[x][y] == 3 || gamefield[x][y] == 4) {
-			infoUser("Kings shall not double jump!");
-			return 0;
-		}
-
-		if (gamefield[x][y] == getActivePlayer().getId() || gamefield[x][y] == getActivePlayer().getId() + 2) {
-			if (getActivePlayer().getId() == 1) {
-				if ((gamefield[x + 1][y + 1] == 2 || gamefield[x + 1][y + 1] == 4)
-						|| (gamefield[x - 1][y + 1] == 2 || gamefield[x - 1][y + 1] == 4)) {
-					return BasicGameFunctionsHelper.giveIndex(x, y);
-				}
-			} else {
-				if ((gamefield[x + 1][y - 1] == 1 || gamefield[x + 1][y - 1] == 3)
-						|| (gamefield[x - 1][y - 1] == 1 || gamefield[x - 1][y - 1] == 3)) {
-					return BasicGameFunctionsHelper.giveIndex(x, y);
-				}
-			}
-		}
-		return 0;
-	}
-
-	public void doubleButtonClick() {
-		switchPlayer();
-		int var = checkDoubleJump();
-		if (var > 0 && var < 82) {
-			// selectButton
-			selectedButton[0] = var;
-			selectedButton[1] = getActivePlayer().getId();
-			// visually
-			if (selectedButton[1] == 1)
-				buttons[var].setStyle(player1.getSelection());
-			if (selectedButton[1] == 2)
-				buttons[var].setStyle(player2.getSelection());
-		} else {
-			switchPlayer();
-			infoUser("No double jump possible!");
-			return;
-		}
-	}
-
 	public void minButtonClick() {
 		Stage tempStage = (Stage) mainPane.getScene().getWindow();
 		tempStage.setIconified(true);

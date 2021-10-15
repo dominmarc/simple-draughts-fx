@@ -25,12 +25,12 @@
 #startButton:hover{
 	-fx-background-color: #C0452F;
 }
-#doubleButton{
+#surrenderButton{
 	-fx-background-color: linear-gradient(#55FF00, #1DBE00);
     -fx-background-radius: 30;
     -fx-background-insets: 0;
     -fx-text-fill: white;
 }
-#doubleButton:hover{
+#surrenderButton:hover{
 	-fx-background-color: #58BB46;
 }

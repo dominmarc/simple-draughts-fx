@@ -42,7 +42,7 @@
 					<noManPages>true</noManPages>
 					<jlinkImageName>tst</jlinkImageName>
 					<jlinkZipName>testzip</jlinkZipName>
-					<mainClass>SimpleDraughts/de.ifd.mad.VierGewinnt.main.VierGewinntMain</mainClass>
+					<mainClass>SimpleDraughts/de.ifdgmbh.mad.SimpleDraughts.main.SimpleDraughts</mainClass>
 				</configuration>
 			</plugin>
 		</plugins>
