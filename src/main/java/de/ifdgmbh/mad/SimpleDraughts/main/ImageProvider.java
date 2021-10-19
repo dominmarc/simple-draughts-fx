@@ -24,6 +24,14 @@ public class ImageProvider {
 	private static Path player1;
 	/** player 2 image */
 	private static Path player2;
+	/** save file (download) image */
+	private static Path saveButtonIMG;
+	/** open file (upload) image */
+	private static Path openButtonIMG;
+	/** timer button image */
+	private static Path timer;
+	/** switch player button image */
+	private static Path switchPlayerIMG;
 
 	/** represents the status of the image provider */
 	private static boolean loaded;
@@ -58,11 +66,22 @@ public class ImageProvider {
 				.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player1.png").toURI());
 		player2 = Paths
 				.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/player2.png").toURI());
+		saveButtonIMG = Paths
+				.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/download.png").toURI());
+		openButtonIMG = Paths
+				.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/upload.png").toURI());
+		timer = Paths.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/timer.png").toURI());
+		switchPlayerIMG = Paths
+				.get(ImageProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/images/switch.png").toURI());
 
 		// add all files here:
 		ArrayList<Path> files = new ArrayList<>();
 		files.add(player1);
 		files.add(player2);
+		files.add(saveButtonIMG);
+		files.add(openButtonIMG);
+		files.add(timer);
+		files.add(switchPlayerIMG);
 
 		for (Path p : files)
 			if (!load(p)) {
@@ -95,6 +114,42 @@ public class ImageProvider {
 	public static Image getPlayer2IMG() {
 		try {
 			return new Image(player2.toUri().toURL().toString());
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static Image getSaveButtonIMG() {
+		try {
+			return new Image(saveButtonIMG.toUri().toURL().toString());
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static Image getOpenButtonIMG() {
+		try {
+			return new Image(openButtonIMG.toUri().toURL().toString());
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static Image getTimerIMG() {
+		try {
+			return new Image(timer.toUri().toURL().toString());
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static Image getSwitchPlayerIMG() {
+		try {
+			return new Image(switchPlayerIMG.toUri().toURL().toString());
 		} catch (MalformedURLException e) {
 			LOGGER.error("", e);
 			return null;

@@ -10,27 +10,112 @@
 #minButton:hover{
 	-fx-background-color: #4B4B4B;
 }
+
+
 #closeButton{
 	-fx-background-color: #272727;
 }
 #closeButton:hover{
 	-fx-background-color: #FF0000;
 }
-#startButton{
-	-fx-background-color: linear-gradient(#ff5400, #be1d00);
-    -fx-background-radius: 30;
-    -fx-background-insets: 0;
-    -fx-text-fill: white;
-}
-#startButton:hover{
-	-fx-background-color: #C0452F;
-}
+
+
 #surrenderButton{
-	-fx-background-color: linear-gradient(#55FF00, #1DBE00);
-    -fx-background-radius: 30;
-    -fx-background-insets: 0;
+	-fx-background-color: linear-gradient(#ff5400, #be1d00);
+    -fx-background-radius: 30.0;
+    -fx-background-insets: 0.0;
     -fx-text-fill: white;
 }
 #surrenderButton:hover{
+	-fx-background-color: #C0452F;
+}
+#surrenderButton:pressed{
+	-fx-background-color: #8C3222;
+}
+
+
+#startButton{
+	-fx-background-color: linear-gradient(#55FF00, #1DBE00);
+    -fx-background-radius: 30.0;
+    -fx-background-insets: 0.0;
+    -fx-text-fill: white;
+}
+#startButton:hover{
 	-fx-background-color: #58BB46;
+}
+#startButton:pressed{
+	-fx-background-color: #4A9C3B;
+}
+
+
+
+#switchPlayerButton{
+	-fx-background-color: radial-gradient(center 25.0% 75.0%, radius 90.0%, #FFE000, #FFBB00, #ffa500);
+	-fx-background-insets:0.0px;
+	-fx-border-color: Black;
+	-fx-border-width: 2.0px;
+}
+#switchPlayerButton:hover{
+	-fx-background-color: #FFDD00,
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+#switchPlayerButton:pressed{
+	-fx-background-color: rgba(255.0,221.0,0.0,0.5),
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+
+
+#timerButton{
+	-fx-background-color: radial-gradient(center 25.0% 75.0%, radius 90.0%, #FFE000, #FFBB00, #ffa500);
+	-fx-background-insets:0.0px;
+	-fx-border-color: Black;
+	-fx-border-width: 2.0px;
+}
+#timerButton:hover{
+	-fx-background-color: #FFDD00,
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+#timerButton:pressed{
+	-fx-background-color: rgba(255.0,221.0,0.0,0.5),
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+
+
+#exportButton{
+	-fx-background-color: radial-gradient(center 25.0% 75.0%, radius 90.0%, #FFE000, #FFBB00, #ffa500);
+	-fx-background-insets:0.0px;
+	-fx-border-color: Black;
+	-fx-border-width: 2.0px;
+}
+#exportButton:hover{
+	-fx-background-color: #FFDD00,
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+#exportButton:pressed{
+	-fx-background-color: rgba(255.0,221.0,0.0,0.5),
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+
+
+#importButton{
+	-fx-background-color: radial-gradient(center 25.0% 75.0%, radius 90.0%, #FFE000, #FFBB00, #ffa500);
+	-fx-background-insets:0.0px;
+	-fx-border-color: Black;
+	-fx-border-width: 2.0px;
+}
+#importButton:hover{
+	-fx-background-color: #FFDD00,
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
+}
+#importButton:pressed{
+	-fx-background-color: rgba(255.0,221.0,0.0,0.5),
+		radial-gradient(center 50.0% 0.0%, radius 100.0%, rgba(255.0, 243.0, 90.0, 0.9),
+		rgba(255.0, 165.0, 0.0, 0.7));
 }

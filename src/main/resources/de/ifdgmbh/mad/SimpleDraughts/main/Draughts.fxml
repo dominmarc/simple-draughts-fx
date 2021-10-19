@@ -10,7 +10,9 @@
 
 <AnchorPane fx:id="mainPane" maxHeight="500.0" maxWidth="510.0" minHeight="500.0" minWidth="510.0" prefHeight="500.0" prefWidth="510.0" stylesheets="@StyleFile.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.ifdgmbh.mad.SimpleDraughts.controller.MyController">
    <children>
-      <AnchorPane fx:id="buttonPane" layoutX="75.0" layoutY="116.0" maxHeight="360.0" maxWidth="360.0" minHeight="360.0" minWidth="360.0" prefHeight="360.0" prefWidth="360.0" />
+      <AnchorPane fx:id="buttonPane" layoutX="81.0" layoutY="116.0" maxHeight="360.0" maxWidth="360.0" minHeight="360.0" minWidth="360.0" prefHeight="360.0" prefWidth="360.0" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1f93ff00" height="172.0" layoutX="5.0" layoutY="121.0" stroke="BLACK" strokeType="INSIDE" width="70.0" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1f93ff00" height="172.0" layoutX="5.0" layoutY="298.0" stroke="BLACK" strokeType="INSIDE" width="70.0" />
       <Label fx:id="topBar" maxHeight="26.0" maxWidth="510.0" minHeight="26.0" minWidth="510.0" prefHeight="26.0" prefWidth="510.0" text="SimpleDraughts" textFill="WHITE">
          <font>
             <Font name="Berlin Sans FB" size="17.0" />
@@ -57,7 +59,34 @@
             <Font name="Berlin Sans FB" size="27.0" />
          </font>
       </Label>
-      <Button fx:id="exportButton" layoutX="439.0" layoutY="37.0" mnemonicParsing="false" onMouseClicked="#exportButtonClick" text="Button" />
-      <Button fx:id="importButton" layoutX="439.0" layoutY="69.0" mnemonicParsing="false" onMouseClicked="#importButtonClick" text="Button" />
+      <Button fx:id="exportButton" layoutX="28.0" layoutY="160.0" maxHeight="25.0" maxWidth="25.0" minHeight="25.0" minWidth="25.0" mnemonicParsing="false" onMouseClicked="#exportButtonClick" prefHeight="25.0" prefWidth="25.0" />
+      <Button fx:id="importButton" layoutX="28.0" layoutY="228.0" maxHeight="25.0" maxWidth="25.0" minHeight="25.0" minWidth="25.0" mnemonicParsing="false" onMouseClicked="#importButtonClick" prefHeight="25.0" prefWidth="25.0" />
+      <Button fx:id="switchPlayerButton" layoutX="26.0" layoutY="354.0" maxHeight="60.0" maxWidth="30.0" minHeight="60.0" minWidth="30.0" mnemonicParsing="false" onMouseClicked="#switchPlayerButtonClick" prefHeight="60.0" prefWidth="30.0" />
+      <Button fx:id="timerButton" layoutX="450.0" layoutY="45.0" maxHeight="40.0" maxWidth="40.0" minHeight="40.0" minWidth="40.0" mnemonicParsing="false" onMouseClicked="#timerButtonClick" prefHeight="40.0" prefWidth="40.0" />
+      <Label alignment="CENTER" layoutX="6.0" layoutY="259.0" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" text="Import" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="14.0" />
+         </font>
+      </Label>
+      <Label alignment="CENTER" layoutX="6.0" layoutY="191.0" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" text="Export" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="14.0" />
+         </font>
+      </Label>
+      <Label layoutX="12.0" layoutY="126.0" text="Game:" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="20.0" />
+         </font>
+      </Label>
+      <Label layoutX="12.0" layoutY="306.0" text="Player:" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="20.0" />
+         </font>
+      </Label>
+      <Label alignment="CENTER" layoutX="6.0" layoutY="422.0" maxWidth="70.0" minWidth="70.0" prefWidth="70.0" text="Switch" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="14.0" />
+         </font>
+      </Label>
    </children>
 </AnchorPane>

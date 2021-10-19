@@ -61,35 +61,37 @@ public class PopUp {
 	 * Construction method for winning popUp
 	 */
 	public void createWinningPopUp(String message) {
-		createPopUp(true, false, false, message, null);
+		createPopUp(true, false, false, message, null, "", "");
 	}
 
 	/**
 	 * Construction method for yes no decision popUp
 	 */
 	public void createDecisionPopUp(String question) {
-		createPopUp(false, false, true, question, null);
+		createPopUp(false, false, true, question, null, "", "");
 	}
 
 	/**
 	 * Construction method for player name input popUp.</br>
 	 * In order to just ask for 1 player insert a blank string for player2!
 	 * 
-	 * @param player1 promptName for Player1
-	 * @param player2 promptName for Player2 or "" (blank)
+	 * @param player1 promptName for input1
+	 * @param player2 promptName for input2 or "" (blank)
+	 * @param title1  title for input1
+	 * @param title2  title for input2 or "" (blank)
 	 */
-	public void createInputPopUp(String player1, String player2) {
+	public void createInputPopUp(String player1, String player2, String title1, String title2) {
 		players = new String[2];
 		players[0] = null;
 		players[1] = null;
-		createPopUp(false, true, false, player1, player2);
+		createPopUp(false, true, false, player1, player2, title1, title2);
 	}
 
 	/**
 	 * Construction method for info popUp
 	 */
 	public void createInfoPopUp(String info) {
-		createPopUp(false, false, false, info, null);
+		createPopUp(false, false, false, info, null, "", "");
 	}
 
 	/**
@@ -133,14 +135,19 @@ public class PopUp {
 	/**
 	 * Function to create a popUp
 	 * 
-	 * @param win   popUp displays the winner
-	 * @param input popUp asks for player names
-	 * @param yesno popUp asks for decision (yes-no)
-	 * @param info  info to be displayed in popUp or player1 name in input popUp
-	 * @param info2 player2 name in input popUp and indicator if input even asks for
-	 *              2 players (or just for one)
+	 * @param win    popUp displays the winner
+	 * @param input  popUp asks for player names
+	 * @param yesno  popUp asks for decision (yes-no)
+	 * @param info   info to be displayed in popUp or input1 field in input popUp
+	 * @param info2  input2 field in input popUp and indicator if input even asks
+	 *               for 2 inputs (or just for one)
+	 * @param title1 input1 title (tells the user what kind of input1 he has to
+	 *               make)
+	 * @param title2 input2 title (tells the user what kind of input2 he has to
+	 *               make)
 	 */
-	private void createPopUp(boolean win, boolean input, boolean yesno, String info, String info2) {
+	private void createPopUp(boolean win, boolean input, boolean yesno, String info, String info2, String title1,
+			String title2) {
 		popUp = new Stage();
 		popUp.initModality(Modality.APPLICATION_MODAL);
 		popUp.setMinHeight(250);
@@ -161,7 +168,7 @@ public class PopUp {
 			// popUp asks for player names
 		} else if (input) {
 			popUp.setTitle("Please insert!");
-			label.setText("Enter Name:");
+			label.setText(title1);
 			TextField text1 = new TextField();
 			text1.setPromptText(info);
 			text1.setFont(new Font("Arial", 20));
@@ -169,7 +176,7 @@ public class PopUp {
 			// asking for 2 players?
 			TextField text2 = new TextField();
 			if (!info2.isBlank()) {
-				Label label2 = new Label("Enter Name:");
+				Label label2 = new Label(title2);
 				label2.setStyle(label.getStyle());
 				label2.setFont(label.getFont());
 

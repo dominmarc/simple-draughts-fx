@@ -76,7 +76,7 @@ public class BasicGameFunctionsHelper {
 			buffW = Files.newBufferedWriter(gameFile, StandardCharsets.UTF_8, StandardOpenOption.CREATE);
 			buffW.write(buildFieldString(gamefield));
 			buffW.close();
-			LOGGER.info("Successfully saved file: {}", gameFile);
+			LOGGER.info("Successfully saved file: {}", gameFile.getFileName());
 			return ("Successfully saved file: " + gameFile.getFileName());
 		} catch (IOException e) {
 			// Buffered writer problem
@@ -126,8 +126,23 @@ public class BasicGameFunctionsHelper {
 		ArrayList<Integer> player1 = new ArrayList<>();
 		ArrayList<Integer> player2 = new ArrayList<>();
 
+		// check for not possible fields and add figures to a list
 		for (int y = 1; y < 9; y++) {
 			for (int x = 1; x < 9; x++) {
+				// check correct field (only black fields)
+				if (y % 2 == 0) {
+					// black - white - black - white ....
+					if (x % 2 == 0)
+						if (gamefield[x][y] != 0)
+							return false;
+				} else {
+					// white - black - white - black ....
+					if (x % 2 != 0)
+						if (gamefield[x][y] != 0)
+							return false;
+				}
+
+				// add to list
 				if (gamefield[x][y] == 1 || gamefield[x][y] == 3) {
 					player1.add(gamefield[x][y]);
 				} else if (gamefield[x][y] == 2 || gamefield[x][y] == 4) {
@@ -136,12 +151,11 @@ public class BasicGameFunctionsHelper {
 			}
 		}
 
+		// too much or no player
 		if (player1.size() > 12 || player2.size() > 12 || player1.isEmpty() || player2.isEmpty())
 			return false;
-		
-		//TODO
 
-		return false;
+		return true;
 	}
 
 	/**
@@ -410,25 +424,22 @@ public class BasicGameFunctionsHelper {
 		for (int y = 1; y < 9; y++) {
 			for (int x = 1; x < 9; x++) {
 				if (y % 2 == 0) {
-					if (x % 2 == 0) {
+					if (x % 2 == 0)
 						gamefield[x][y] = 0;
-					} else {
-						if (y < 4) {
+					else {
+						if (y < 4)
 							gamefield[x][y] = 1;
-						} else if (y > 5) {
+						else if (y > 5)
 							gamefield[x][y] = 2;
-						}
 					}
 				} else {
 					if (x % 2 == 0) {
-						if (y < 4) {
+						if (y < 4)
 							gamefield[x][y] = 1;
-						} else if (y > 5) {
+						else if (y > 5)
 							gamefield[x][y] = 2;
-						}
-					} else {
+					} else
 						gamefield[x][y] = 0;
-					}
 				}
 			}
 		}

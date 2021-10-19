@@ -18,6 +18,7 @@ import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import de.ifdgmbh.mad.SimpleDraughts.main.ImageProvider;
 import de.ifdgmbh.mad.SimpleDraughts.main.PopUp;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -57,6 +58,12 @@ public class MyController implements IController {
 	/** surrender button */
 	@FXML
 	Button surrenderButton;
+	/** Button to manually switch the active player */
+	@FXML
+	Button switchPlayerButton;
+	/** Button to start and set a timer */
+	@FXML
+	Button timerButton;
 	/** button to export a gamefield */
 	@FXML
 	Button exportButton;
@@ -89,6 +96,9 @@ public class MyController implements IController {
 
 	static final Background BLACK = new Background(new BackgroundFill(Color.BLACK, null, new Insets(0)));
 	static final Background WHITE = new Background(new BackgroundFill(Color.WHITE, null, new Insets(0)));
+
+	/** insets for all buttons with pictures */
+	static final Insets picButtonInsets = new Insets(0);
 
 	int[][] gamefield;
 
@@ -142,6 +152,16 @@ public class MyController implements IController {
 
 		// set all Buttons
 		startButton.setText(BUTTON_START_TEXT);
+		exportButton.setPadding(picButtonInsets);
+		importButton.setPadding(picButtonInsets);
+		switchPlayerButton.setPadding(picButtonInsets);
+		timerButton.setPadding(picButtonInsets);
+
+		exportButton.setGraphic(new ImageView(ImageProvider.getSaveButtonIMG()));
+		importButton.setGraphic(new ImageView(ImageProvider.getOpenButtonIMG()));
+		timerButton.setGraphic(new ImageView(ImageProvider.getTimerIMG()));
+		switchPlayerButton.setGraphic(new ImageView(ImageProvider.getSwitchPlayerIMG()));
+
 		LOGGER.info("Building the gamefield...");
 		buttons = new Button[82];
 		int x = 0;
@@ -189,7 +209,7 @@ public class MyController implements IController {
 		buttons[z].setLayoutY(y);
 		buttons[z].setPrefWidth(45);
 		buttons[z].setPrefHeight(45);
-		buttons[z].setPadding(new Insets(0));
+		buttons[z].setPadding(picButtonInsets);
 
 		setBackgrounds(t, i, z);
 
@@ -326,8 +346,12 @@ public class MyController implements IController {
 	 * Unselects the currently selected button (globally specified).</br>
 	 * -visually through button style</br>
 	 * -internally through global variable</br>
+	 * -Function will instantly return if no button is selected!
 	 */
 	private void unselectButton() {
+		if (selectedButton[0] == 0)
+			return;
+
 		LOGGER.info("Removed field selection on [{}].", selectedButton[0]);
 		buttons[selectedButton[0]].setStyle(Player.getNonSelection());
 		selectedButton[0] = 0;
@@ -479,8 +503,8 @@ public class MyController implements IController {
 			player1.setActive(false);
 			player2.setActive(false);
 			resetGlobalVars();
-			updateActiveLabel();
 			setPlayers();
+			updateActiveLabel();
 		} else {
 			LOGGER.info("Starting the game...");
 			startButton.setText("RE" + BUTTON_START_TEXT);
@@ -490,9 +514,42 @@ public class MyController implements IController {
 			setRandomPlayerActive();
 			// activity label
 			updateActiveLabel();
+			// start timer
+			startTimerThread();
 			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
 					player2.getName(), getActivePlayer().getId());
 		}
+	}
+
+	/**
+	 * Starts the timer
+	 */
+	public void startTimerThread() {
+		Thread timerThread = new Thread(new Runnable() {
+			@Override
+			public void run() {
+				int counter[] = new int[1];
+				counter[0] = timer;
+				while (counter[0] >= 1) {
+					counter[0]--;
+					Platform.runLater(() -> timerLabel.setText("" + counter[0]));
+					try {
+						Thread.sleep(1000);
+					} catch (InterruptedException e) {
+						LOGGER.error("Timer Thread interrupted! - {}", e.getMessage());
+						timer = -1;
+					}
+				}
+				gameActive = false;
+				Platform.runLater(() -> {
+					PopUp popUp = new PopUp();
+					popUp.createWinningPopUp("Player: " + getOppositePlayer(getActivePlayer()).getName() + " won");
+					popUp.showPopUp();
+				});
+
+			}
+		});
+		timerThread.start();
 	}
 
 	/**
@@ -508,6 +565,58 @@ public class MyController implements IController {
 		popUp.createWinningPopUp("Player: " + getOppositePlayer(getActivePlayer()).getName() + " won!");
 		popUp.showPopUp();
 		gameActive = false;
+	}
+
+	/**
+	 * Button to manually switch the active player.
+	 */
+	public void switchPlayerButtonClick() {
+		if (!gameActive) {
+			infoUser("Start the game!");
+			return;
+		}
+
+		LOGGER.info("Manually switching the active player!");
+		player1.setDoubleJumpMode(false);
+		player2.setDoubleJumpMode(false);
+		unselectButton();
+		switchPlayer();
+	}
+
+	/**
+	 * Manually activates the timer and sets a value.
+	 */
+	public void timerButtonClick() {
+		// confirmation
+		if (gameActive) {
+			PopUp decision = new PopUp();
+			decision.createDecisionPopUp(
+					"Editing/ enabling the timer will restart the current game.\nContinue?\nInfo: 0 will turn the timer off!");
+			if (decision.showPopUp())
+				startButtonClick();
+		}
+
+		// ask for time
+		PopUp inputSet = new PopUp();
+		inputSet.createInputPopUp("Seconds", "", "Set timer to:", "");
+		List<Optional<String>> input = inputSet.showInputPopUp();
+		String s = input.get(0).orElse("60");
+		try {
+			this.timer = Integer.valueOf(s);
+			if (timer == 0) {
+				timer = -1;
+				infoUser("Timer turned off.");
+				return;
+			}
+			if (timer > 999 || timer < 2)
+				throw new NumberFormatException("Value out of range!");
+
+			infoUser("Timer set to " + timer + " seconds!");
+		} catch (NumberFormatException e) {
+			this.timer = 60;
+			infoUser("Wrong or out of range input!\nTimer set to 60 seconds.");
+		}
+
 	}
 
 	/**
@@ -711,6 +820,9 @@ public class MyController implements IController {
 	 * buttons)
 	 */
 	private void setPlayers() {
+		int p1Figures = 0;
+		int p2Figures = 0;
+
 		int z = 1;
 		for (int y = 1; y < 9; y++) {
 			for (int x = 1; x < 9; x++) {
@@ -725,12 +837,14 @@ public class MyController implements IController {
 					buttons[z].setBackground(player1.getQueenBackground());
 				case 1:
 					buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer1IMG()));
+					p1Figures++;
 					break;
 
 				case 4:
 					buttons[z].setBackground(player2.getQueenBackground());
 				case 2:
 					buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer2IMG()));
+					p2Figures++;
 					break;
 
 				default:
@@ -739,6 +853,8 @@ public class MyController implements IController {
 				z++;
 			}
 		}
+		player1.setFiguresLeft(p1Figures);
+		player2.setFiguresLeft(p2Figures);
 	}
 
 	/**
@@ -776,6 +892,8 @@ public class MyController implements IController {
 		lastMove[1] = 0;
 		lastMove[2] = 0;
 		lastMove[3] = 0;
+		player1.resetFiguresLeft();
+		player2.resetFiguresLeft();
 		gamefield = BasicGameFunctionsHelper.createGamefield();
 		LOGGER.info("Reset global variables, created new gamefield!");
 	}
@@ -790,7 +908,7 @@ public class MyController implements IController {
 			return;
 		}
 		PopUp playerSet = new PopUp();
-		playerSet.createInputPopUp("Player1", "Player2");
+		playerSet.createInputPopUp("Player1", "Player2", "Enter Name:", "Enter Name:");
 		List<Optional<String>> players = playerSet.showInputPopUp();
 		player1 = new Player(1, players.get(0));
 		player2 = new Player(2, players.get(1));
