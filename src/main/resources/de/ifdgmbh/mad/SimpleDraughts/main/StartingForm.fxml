@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.image.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.*?>
+<?import java.lang.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="319.0" prefWidth="510.0" stylesheets="@StartStyle.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.ifdgmbh.mad.SimpleDraughts.controller.StartController">
+   <children>
+      <Label fx:id="topBar" maxHeight="26.0" maxWidth="510.0" minHeight="26.0" minWidth="510.0" prefHeight="26.0" prefWidth="510.0" text="Start" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="17.0" />
+         </font>
+      </Label>
+      <Button fx:id="closeButton" layoutX="480.0" maxHeight="25.0" maxWidth="30.0" minHeight="25.0" minWidth="30.0" mnemonicParsing="false" onMouseClicked="#closeButtonClick" prefHeight="25.0" prefWidth="30.0" text="X" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="13.0" />
+         </font>
+      </Button>
+      <Button fx:id="minButton" layoutX="450.0" maxHeight="25.0" maxWidth="30.0" minHeight="25.0" minWidth="30.0" mnemonicParsing="false" onMouseClicked="#minButtonClick" prefHeight="25.0" prefWidth="30.0" text="_" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="13.0" />
+         </font>
+      </Button>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ffffff00" height="200.0" layoutX="26.0" layoutY="73.0" stroke="BLACK" strokeType="INSIDE" width="156.0" />
+      <Button fx:id="startButton" layoutX="299.0" layoutY="175.0" mnemonicParsing="false" onMouseClicked="#startButtonClick" text="START" />
+      <Label fx:id="titleLabel" layoutX="208.0" layoutY="53.0" text="Simple - Draughts" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="35.0" />
+         </font>
+      </Label>
+      <RadioButton fx:id="switchPlayerSelect" layoutX="45.0" layoutY="134.0" mnemonicParsing="false" text="Switch player" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="15.0" />
+         </font>
+      </RadioButton>
+      <RadioButton fx:id="timerSelect" layoutX="45.0" layoutY="165.0" mnemonicParsing="false" text="Timer:" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="14.0" />
+         </font>
+      </RadioButton>
+      <Label layoutX="69.0" layoutY="83.0" text="Settings" textFill="WHITE">
+         <font>
+            <Font name="Berlin Sans FB" size="22.0" />
+         </font>
+      </Label>
+      <TextField fx:id="timerField" layoutX="45.0" layoutY="200.0" prefHeight="25.0" prefWidth="111.0" promptText="Seconds" />
+      <Button fx:id="helpButton" layoutX="303.0" layoutY="238.0" mnemonicParsing="false" onMouseClicked="#helpButtonClick" text="HELP" />
+      <ImageView fx:id="image1" fitHeight="36.0" fitWidth="36.0" layoutX="182.0" layoutY="108.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../images/player1.png" />
+         </image>
+      </ImageView>
+      <ImageView fx:id="image2" fitHeight="36.0" fitWidth="36.0" layoutX="272.0" layoutY="108.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../images/player2.png" />
+         </image>
+      </ImageView>
+   </children>
+</AnchorPane>

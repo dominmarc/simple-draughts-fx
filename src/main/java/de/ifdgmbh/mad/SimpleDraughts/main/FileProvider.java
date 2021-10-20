@@ -84,7 +84,7 @@ public final class FileProvider {
 	}
 
 	/**
-	 * Method to load the files</br>
+	 * Method to load the files.</br>
 	 * 
 	 * @return
 	 */

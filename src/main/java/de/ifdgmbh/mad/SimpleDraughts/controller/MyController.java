@@ -39,8 +39,10 @@ import javafx.stage.Stage;
  * @author MAD
  */
 public class MyController implements IController {
+	/** Container for all elements */
 	@FXML
 	AnchorPane mainPane;
+	/** Container for all buttons/ game fields */
 	@FXML
 	AnchorPane buttonPane;
 	/** Button array to save all the game fields */
@@ -49,7 +51,7 @@ public class MyController implements IController {
 	/** minimize button */
 	@FXML
 	Button minButton;
-	/** minimize button */
+	/** close button */
 	@FXML
 	Button closeButton;
 	/** start button */
@@ -100,6 +102,7 @@ public class MyController implements IController {
 	/** insets for all buttons with pictures */
 	static final Insets picButtonInsets = new Insets(0);
 
+	/** game field */
 	int[][] gamefield;
 
 	/**
@@ -117,26 +120,47 @@ public class MyController implements IController {
 
 	boolean gameActive = false;
 
-	// Player objects
+	/** player1 instance */
 	Player player1;
+	/** player2 instance */
 	Player player2;
 
 	/** the timer value, -1 means not initialized */
 	private int timer = -1;
+	/** the counter for the timer */
+	private int[] timerCounter = new int[1];
 
 	// string constants
 	static final String BUTTON_START_TEXT = "START GAME";
 
 	@Override
 	public void initVariable(String value) {
-		if (!value.isBlank()) {
-			try {
-				timer = Integer.valueOf(value);
-			} catch (NumberFormatException e) {
-				this.timer = 60;
-				LOGGER.warn("Cannot convert {} to Integer, using 60! : {}", value, e.getMessage());
-			}
+		LOGGER.info("Received :[{}]", value);
+		try {
+			// disable or activate the switch player function
+			String switchAbility = value.substring(0, 2);
+			if (switchAbility.contentEquals("01"))
+				switchPlayerButton.setDisable(false);
+			else
+				switchPlayerButton.setDisable(true);
+
+			// disable or activate the timer
+			String timerStatus = value.substring(2, 4);
+			if (timerStatus.contentEquals("01")) {
+				LOGGER.info("Timer activated!");
+				String time = value.substring(4);
+				timer = Integer.valueOf(time);
+				infoUser("Timer is set to " + timer + ".\nSet to 0 to disable!");
+				LOGGER.info("Timer is set to {}.", time);
+			} else
+				infoUser("No timer set!\nYou can change by clicking the timer button!");
+
+		} catch (NumberFormatException e) {
+			this.timer = 60;
+			infoUser("Some problem occured!\nTimer is now set to 60.");
+			LOGGER.warn("Cannot convert {} to Integer, using 60! : {}", value, e.getMessage());
 		}
+
 	}
 
 	@Override
@@ -404,6 +428,10 @@ public class MyController implements IController {
 			player.setDoubleJumpMode(false);
 		}
 
+		// set back timer
+		restartTimer();
+
+		// update visually
 		setPlayers();
 		LOGGER.info("Valid move, [x:{},y:{}] is now val=0 and [x:{},y:{}] is now val={}", oldX, oldY, newX, newY,
 				getVal(newX, newY));
@@ -488,7 +516,6 @@ public class MyController implements IController {
 		// update active status visually
 		active1Label.setBackground(player1.getStatusBackground());
 		active2Label.setBackground(player2.getStatusBackground());
-
 	}
 
 	/**
@@ -515,7 +542,8 @@ public class MyController implements IController {
 			// activity label
 			updateActiveLabel();
 			// start timer
-			startTimerThread();
+			if (timer > 1)
+				startTimerThread();
 			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
 					player2.getName(), getActivePlayer().getId());
 		}
@@ -528,11 +556,14 @@ public class MyController implements IController {
 		Thread timerThread = new Thread(new Runnable() {
 			@Override
 			public void run() {
-				int counter[] = new int[1];
-				counter[0] = timer;
-				while (counter[0] >= 1) {
-					counter[0]--;
-					Platform.runLater(() -> timerLabel.setText("" + counter[0]));
+				timerCounter[0] = timer;
+				while (timerCounter[0] >= 1) {
+
+					if (!gameActive)
+						return;
+
+					timerCounter[0]--;
+					Platform.runLater(() -> timerLabel.setText("" + timerCounter[0]));
 					try {
 						Thread.sleep(1000);
 					} catch (InterruptedException e) {
@@ -540,16 +571,21 @@ public class MyController implements IController {
 						timer = -1;
 					}
 				}
-				gameActive = false;
+				// end the game
 				Platform.runLater(() -> {
-					PopUp popUp = new PopUp();
-					popUp.createWinningPopUp("Player: " + getOppositePlayer(getActivePlayer()).getName() + " won");
-					popUp.showPopUp();
+					endGame(getOppositePlayer(getActivePlayer()));
 				});
-
 			}
 		});
 		timerThread.start();
+	}
+
+	/**
+	 * Restarts the timer
+	 */
+	private void restartTimer() {
+		if (timerCounter[0] > 0)
+			timerCounter[0] = this.timer;
 	}
 
 	/**
@@ -561,10 +597,7 @@ public class MyController implements IController {
 			return;
 		}
 
-		PopUp popUp = new PopUp();
-		popUp.createWinningPopUp("Player: " + getOppositePlayer(getActivePlayer()).getName() + " won!");
-		popUp.showPopUp();
-		gameActive = false;
+		endGame(getOppositePlayer(getActivePlayer()));
 	}
 
 	/**
@@ -720,13 +753,30 @@ public class MyController implements IController {
 			winner = player2;
 
 		if (winner != null) {
-			PopUp popUp = new PopUp();
-			popUp.createWinningPopUp("Player: " + winner.getName() + "won");
-			popUp.showPopUp();
+			endGame(winner);
 			return true;
 		}
 
 		return false;
+	}
+
+	/**
+	 * Ends the game:</br>
+	 * -updates activity</br>
+	 * -informs the players
+	 * 
+	 * @param winner the player who won the game
+	 */
+	private void endGame(Player winner) {
+		gameActive = false;
+		player1.setActive(false);
+		player2.setActive(false);
+		updateActiveLabel();
+
+		PopUp popUp = new PopUp();
+		popUp.createWinningPopUp(
+				"Congratualtions!\nPlayer \"" + winner.getName() + "\" won the game!\nHave a nice day :)");
+		popUp.showPopUp();
 	}
 
 	/**
@@ -740,7 +790,7 @@ public class MyController implements IController {
 	 * @return true or false, depending on if the player has an available double
 	 *         jump opportunity
 	 */
-	public boolean lookForDouble(int posX, int posY, Player player) {
+	private boolean lookForDouble(int posX, int posY, Player player) {
 		return BasicGameFunctionsHelper.lookForDouble(posX, posY, gamefield, player);
 	}
 

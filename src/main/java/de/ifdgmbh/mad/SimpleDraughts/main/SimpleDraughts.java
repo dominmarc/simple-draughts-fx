@@ -14,7 +14,6 @@ import javafx.stage.Stage;
  * Main class for simple draughts game.
  * 
  * @author MAD
- *
  */
 public class SimpleDraughts extends Application {
 
@@ -26,15 +25,14 @@ public class SimpleDraughts extends Application {
 	 */
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-		FxmlOpener newFXML = new FxmlOpener(FileProvider.getGameFileURL(), 0, null,
-				FileProvider.getGameStyleFileURL().toString());
+		FxmlOpener newFXML = new FxmlOpener(FileProvider.getStartFileURL(), 0, null,
+				FileProvider.getStartStyleURL().toString());
 
 		// open
-		if (!newFXML.open()) {
+		if (!newFXML.open())
 			LOGGER.error("Error on opening file!");
-		} else {
+		else
 			LOGGER.info("Success...");
-		}
 	}
 
 	/**
