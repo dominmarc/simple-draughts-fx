@@ -133,6 +133,12 @@ public class MyController implements IController {
 	// string constants
 	static final String BUTTON_START_TEXT = "START GAME";
 
+//====================================================================================================
+//==																								==	
+//==Initialization:														                 	        ==
+//==																								==	
+//====================================================================================================		
+
 	@Override
 	public void initVariable(String value) {
 		LOGGER.info("Received :[{}]", value);
@@ -254,6 +260,12 @@ public class MyController implements IController {
 		});
 	}
 
+//====================================================================================================
+//==																								==	
+//=Click on field actions:															                ==
+//==																								==	
+//====================================================================================================		
+
 	/**
 	 * Function that starts if a player clicks on a certain (idx related) button
 	 * (game field)
@@ -303,13 +315,12 @@ public class MyController implements IController {
 		unselectButton();
 
 		// check if the game has ended
-		if (checkEnd()) {
-			gameActive = false;
+		if (checkEnd())
 			return;
-		}
 
 		// check for double jump
 		if ((getActivePlayer().isDoubleJumpMode()) && lookForDouble(newX, newY, getActivePlayer())) {
+			LOGGER.info("Player [{}] can double jump!", getActivePlayer().getName());
 			selectFigure(BasicGameFunctionsHelper.giveIndex(newX, newY));
 			return;
 		} else {
@@ -382,172 +393,11 @@ public class MyController implements IController {
 		selectedButton[1] = 0;
 	}
 
-	/**
-	 * Checks if the move to the new field is valid (does check the field, actually
-	 * moves nothing)
-	 * 
-	 * @param oldX figures old x position
-	 * @param oldY figures old y position
-	 * @param newX figures new x position
-	 * @param newY figures new y position
-	 * @return true or false, depending on if the move is valid or not (depends not
-	 *         on if the position is blocked)
-	 */
-	private boolean tryMove(int oldX, int oldY, int newX, int newY, Player player) {
-		return BasicGameFunctionsHelper.tryMove(oldX, oldY, newX, newY, gamefield, player);
-	}
-
-	/**
-	 * Internally makes the move on the gamefield.</br>
-	 * Removes possibly killed enemies.</br>
-	 * Visually updates the players figure positions.</br>
-	 * Saves the last move.</br>
-	 * 
-	 * @param oldX   x position of the old field
-	 * @param oldY   y position of the old field
-	 * @param newX   x position of the new field
-	 * @param newY   y position of the new field
-	 * @param player the player that wants to make
-	 */
-	private void makeMove(int oldX, int oldY, int newX, int newY, Player player) {
-		// set variables to indicate the last move
-		lastMove[0] = oldX;
-		lastMove[1] = oldY;
-		lastMove[2] = newX;
-		lastMove[3] = newY;
-
-		gamefield[newX][newY] = getVal(oldX, oldY);
-		gamefield[oldX][oldY] = 0;
-
-		// remove enemy if jump over and activate double jump mode
-		removeEnemyOnMove(oldX, oldY, newX, newY, player);
-
-		// check if the player gets a queen
-		if (newY == player.getQueenLine() && gamefield[newX][newY] < 3) {
-			gamefield[newX][newY] = player.getId() + 2;
-			player.setDoubleJumpMode(false);
-		}
-
-		// set back timer
-		restartTimer();
-
-		// update visually
-		setPlayers();
-		LOGGER.info("Valid move, [x:{},y:{}] is now val=0 and [x:{},y:{}] is now val={}", oldX, oldY, newX, newY,
-				getVal(newX, newY));
-	}
-
-	/**
-	 * Removes an enemy figure from the gamefield from the evidence of a player
-	 * move.</br>
-	 * This should only be called when the move is actually made!
-	 * 
-	 * @param oldX   x position of the old field
-	 * @param oldY   y position of the old field
-	 * @param newX   x position of the new field
-	 * @param newY   y position of the new field
-	 * @param player The player that makes the move.
-	 */
-	private void removeEnemyOnMove(int oldX, int oldY, int newX, int newY, Player player) {
-		// distances to new position
-		int xDist = newX - oldX;
-		int yDist = newY - oldY;
-
-		// moving directions
-		int xDir = xDist / abs(xDist);
-		int yDir = yDist / abs(yDist);
-
-		int dist = abs(xDist); // doesn't matter if x or yDist as they have to be the same
-
-		// distance of 1 jumps not over enemy
-		if (dist == 1)
-			return;
-
-		// go through all the fields within the distance and kill the enemy
-		// note that there can only be one enemy in the way (otherwise move would be
-		// invalid) so kill the first and continue
-		int x = oldX;
-		int y = oldY;
-		while (dist > 0) {
-			dist--;
-			x += xDir;
-			y += yDir;
-			if (isPlayerField(x, y, getOppositePlayer(player))) {
-				gamefield[x][y] = 0;
-				getOppositePlayer(player).removeFigure();
-				player.setDoubleJumpMode(true);
-				LOGGER.info("Removed enemy figure on x: {}, y: {}", x, y);
-				return;
-			}
-		}
-
-	}
-
-	/**
-	 * Returns the absolute value of z.
-	 * 
-	 * @param z
-	 */
-	public int abs(int z) {
-		return BasicGameFunctionsHelper.abs(z);
-	}
-
-	/**
-	 * Function to indicate whether this is the referred players field or not.
-	 * 
-	 * @param x      the position x to be checked
-	 * @param y      the position y to be checked
-	 * @param player the corresponding player to be checked
-	 * @return true if it is, false if it isn't
-	 */
-	private boolean isPlayerField(int x, int y, Player player) {
-		return BasicGameFunctionsHelper.isPlayerField(x, y, gamefield, player.getId());
-	}
-
-	/**
-	 * Visually updates active status and figures left (with name).
-	 */
-	private void updateActiveLabel() {
-
-		// update name and figures left visually
-		player1LeftLabel.setText(player1.getName() + " has left: " + player1.getFiguresLeft());
-		player2LeftLabel.setText(player2.getName() + " has left: " + player2.getFiguresLeft());
-
-		// update active status visually
-		active1Label.setBackground(player1.getStatusBackground());
-		active2Label.setBackground(player2.getStatusBackground());
-	}
-
-	/**
-	 * User clicks on start button to either start or restart the game.
-	 */
-	public void startButtonClick() {
-		if (gameActive) {
-			LOGGER.info("{} clicked on reset. Ending the game!", getActivePlayer().getName());
-			startButton.setText(BUTTON_START_TEXT);
-			gameActive = false;
-			infoLabel.setText("PRESS START");
-			player1.setActive(false);
-			player2.setActive(false);
-			resetGlobalVars();
-			setPlayers();
-			updateActiveLabel();
-		} else {
-			LOGGER.info("Starting the game...");
-			startButton.setText("RE" + BUTTON_START_TEXT);
-			infoLabel.setText("LET'S PLAY");
-			gameActive = true;
-			setPlayers();
-			setRandomPlayerActive();
-			// activity label
-			updateActiveLabel();
-			// start timer
-			if (timer > 1)
-				startTimerThread();
-			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
-					player2.getName(), getActivePlayer().getId());
-		}
-	}
+//====================================================================================================
+//==																								==	
+//==Timer related functions:	                											        ==
+//==																								==	
+//====================================================================================================	
 
 	/**
 	 * Starts the timer
@@ -578,14 +428,54 @@ public class MyController implements IController {
 			}
 		});
 		timerThread.start();
+		LOGGER.info("Starting timer... with {} seconds.", String.valueOf(timer));
 	}
 
 	/**
 	 * Restarts the timer
 	 */
 	private void restartTimer() {
-		if (timerCounter[0] > 0)
+		if (this.timer > 1) {
 			timerCounter[0] = this.timer;
+			LOGGER.info("Restarting timer... (with {} seconds)", String.valueOf(this.timer));
+		}
+	}
+
+//====================================================================================================
+//==																								==	
+//==Click on game relevant button functions:												        ==
+//==																								==	
+//====================================================================================================		
+
+	/**
+	 * User clicks on start button to either start or restart the game.
+	 */
+	public void startButtonClick() {
+		if (gameActive) {
+			LOGGER.info("{} clicked on reset. Ending the game!", getActivePlayer().getName());
+			startButton.setText(BUTTON_START_TEXT);
+			gameActive = false;
+			infoLabel.setText("PRESS START");
+			player1.setActive(false);
+			player2.setActive(false);
+			resetGlobalVars();
+			setPlayers();
+			updateActiveLabel();
+		} else {
+			LOGGER.info("Starting the game...");
+			startButton.setText("RE" + BUTTON_START_TEXT);
+			infoLabel.setText("LET'S PLAY");
+			gameActive = true;
+			setPlayers();
+			setRandomPlayerActive();
+			// activity label
+			updateActiveLabel();
+			// start timer
+			if (timer > 1)
+				startTimerThread();
+			LOGGER.info("The game has started with players 1=[{}], 2=[{}] - {} starts!", player1.getName(),
+					player2.getName(), getActivePlayer().getId());
+		}
 	}
 
 	/**
@@ -735,29 +625,109 @@ public class MyController implements IController {
 		}
 	}
 
+//====================================================================================================
+//==                                                                                                ==
+//==Game intervening functions:                                                                     ==
+//==                                                                                                ==
+//====================================================================================================
+
 	/**
-	 * Checks if the game should end.</br>
-	 * Therefore checks if the are figures of each player left. </br>
-	 * </br>
-	 * Also pops up a window to display a message.
+	 * Internally makes the move on the gamefield.</br>
+	 * Removes possibly killed enemies.</br>
+	 * Visually updates the players figure positions.</br>
+	 * Saves the last move.</br>
 	 * 
-	 * @return true if the game should end, false if not
+	 * @param oldX   x position of the old field
+	 * @param oldY   y position of the old field
+	 * @param newX   x position of the new field
+	 * @param newY   y position of the new field
+	 * @param player the player that wants to make
 	 */
-	public boolean checkEnd() {
-		Player winner = null;
+	private void makeMove(int oldX, int oldY, int newX, int newY, Player player) {
+		// set variables to indicate the last move
+		lastMove[0] = oldX;
+		lastMove[1] = oldY;
+		lastMove[2] = newX;
+		lastMove[3] = newY;
 
-		if (player1.getFiguresLeft() == 0)
-			winner = player1;
+		gamefield[newX][newY] = getVal(oldX, oldY);
+		gamefield[oldX][oldY] = 0;
 
-		if (player2.getFiguresLeft() == 0)
-			winner = player2;
+		// remove enemy if jump over and activate double jump mode
+		removeEnemyOnMove(oldX, oldY, newX, newY, player);
 
-		if (winner != null) {
-			endGame(winner);
-			return true;
+		// check if the player gets a queen
+		if (newY == player.getQueenLine() && gamefield[newX][newY] < 3) {
+			gamefield[newX][newY] = player.getId() + 2;
+			player.setDoubleJumpMode(false);
 		}
 
-		return false;
+		// set back timer
+		restartTimer();
+
+		// update visually
+		setPlayers();
+		LOGGER.info("Valid move, [x:{},y:{}] is now val=0 and [x:{},y:{}] is now val={}", oldX, oldY, newX, newY,
+				getVal(newX, newY));
+	}
+
+	/**
+	 * Removes an enemy figure from the gamefield from the evidence of a player
+	 * move.</br>
+	 * This should only be called when the move is actually made!
+	 * 
+	 * @param oldX   x position of the old field
+	 * @param oldY   y position of the old field
+	 * @param newX   x position of the new field
+	 * @param newY   y position of the new field
+	 * @param player The player that makes the move.
+	 */
+	private void removeEnemyOnMove(int oldX, int oldY, int newX, int newY, Player player) {
+		// distances to new position
+		int xDist = newX - oldX;
+		int yDist = newY - oldY;
+
+		// moving directions
+		int xDir = xDist / abs(xDist);
+		int yDir = yDist / abs(yDist);
+
+		int dist = abs(xDist); // doesn't matter if x or yDist as they have to be the same
+
+		// distance of 1 jumps not over enemy
+		if (dist == 1)
+			return;
+
+		// go through all the fields within the distance and kill the enemy
+		// note that there can only be one enemy in the way (otherwise move would be
+		// invalid) so kill the first and continue
+		int x = oldX;
+		int y = oldY;
+		while (dist > 0) {
+			dist--;
+			x += xDir;
+			y += yDir;
+			if (isPlayerField(x, y, getOppositePlayer(player))) {
+				gamefield[x][y] = 0;
+				getOppositePlayer(player).removeFigure();
+				player.setDoubleJumpMode(true);
+				LOGGER.info("Removed enemy figure on x: {}, y: {}", x, y);
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Visually updates active status and figures left (with name).
+	 */
+	private void updateActiveLabel() {
+
+		// update name and figures left visually
+		player1LeftLabel.setText(player1.getName() + " has left: " + player1.getFiguresLeft());
+		player2LeftLabel.setText(player2.getName() + " has left: " + player2.getFiguresLeft());
+
+		// update active status visually
+		active1Label.setBackground(player1.getStatusBackground());
+		active2Label.setBackground(player2.getStatusBackground());
 	}
 
 	/**
@@ -768,6 +738,7 @@ public class MyController implements IController {
 	 * @param winner the player who won the game
 	 */
 	private void endGame(Player winner) {
+		LOGGER.info("Player [{}] won the game! Stopping...", winner.getName());
 		gameActive = false;
 		player1.setActive(false);
 		player2.setActive(false);
@@ -780,62 +751,6 @@ public class MyController implements IController {
 	}
 
 	/**
-	 * Looks for a double jump opportunity of the referenced player.
-	 * 
-	 * @param posX   the position x value to check
-	 * @param posY   the position y value to check (where the player makes the
-	 *               double jump from, the second position)
-	 * @param player that should be checked
-	 * 
-	 * @return true or false, depending on if the player has an available double
-	 *         jump opportunity
-	 */
-	private boolean lookForDouble(int posX, int posY, Player player) {
-		return BasicGameFunctionsHelper.lookForDouble(posX, posY, gamefield, player);
-	}
-
-	/**
-	 * Returns the opposite player
-	 * 
-	 * @param player the player you want the opposite from
-	 * @return Player-Object
-	 */
-	public Player getOppositePlayer(Player player) {
-		if (player == player1)
-			return player2;
-		else
-			return player1;
-	}
-
-	/**
-	 * Returns the currently active player
-	 * 
-	 * @return currently inactive player object instance
-	 */
-	public Player getActivePlayer() {
-		if (player1.isActive())
-			return player1;
-		if (player2.isActive())
-			return player2;
-		return null;
-	}
-
-	/**
-	 * Function to return the field value of a game-field
-	 * 
-	 * @param x position x in gamefield array
-	 * @param y position y in gamefield array
-	 * 
-	 * @return -1 if out of bound, or gamefield[x][y] value
-	 */
-	private int getVal(int x, int y) {
-		if (x < 1 || x > 8 || y < 1 || y > 8)
-			return -1;
-		else
-			return gamefield[x][y];
-	}
-
-	/**
 	 * Switches the active player and the visualization of that
 	 */
 	private void switchPlayer() {
@@ -844,25 +759,6 @@ public class MyController implements IController {
 		player1.switchStatus();
 		player2.switchStatus();
 		updateActiveLabel();
-	}
-
-	/**
-	 * Checks if there is any button selected or not
-	 * 
-	 * @return
-	 */
-	public boolean buttonSelected() {
-		return (selectedButton[0] != 0 && selectedButton[1] != 0);
-	}
-
-	/**
-	 * Checks, based on given button index, whether a button is selected or not
-	 * 
-	 * @param idx
-	 * @return
-	 */
-	public boolean buttonSelected(int idx) {
-		return (selectedButton[0] == idx);
 	}
 
 	/**
@@ -978,7 +874,6 @@ public class MyController implements IController {
 			player1.setActive(false);
 			player2.setActive(true);
 		}
-
 	}
 
 	/**
@@ -991,6 +886,154 @@ public class MyController implements IController {
 		info.createInfoPopUp(msg);
 		info.showPopUp();
 	}
+
+//====================================================================================================
+//==																								==	
+//==Game helper functions:        															        ==
+//==																								==	
+//====================================================================================================		
+
+	/**
+	 * Checks if the move to the new field is valid (does check the field, actually
+	 * moves nothing)
+	 * 
+	 * @param oldX figures old x position
+	 * @param oldY figures old y position
+	 * @param newX figures new x position
+	 * @param newY figures new y position
+	 * @return true or false, depending on if the move is valid or not (depends not
+	 *         on if the position is blocked)
+	 */
+	private boolean tryMove(int oldX, int oldY, int newX, int newY, Player player) {
+		return BasicGameFunctionsHelper.tryMove(oldX, oldY, newX, newY, gamefield, player);
+	}
+
+	/**
+	 * Returns the absolute value of z.
+	 * 
+	 * @param z
+	 */
+	public int abs(int z) {
+		return BasicGameFunctionsHelper.abs(z);
+	}
+
+	/**
+	 * Function to indicate whether this is the referred players field or not.
+	 * 
+	 * @param x      the position x to be checked
+	 * @param y      the position y to be checked
+	 * @param player the corresponding player to be checked
+	 * @return true if it is, false if it isn't
+	 */
+	private boolean isPlayerField(int x, int y, Player player) {
+		return BasicGameFunctionsHelper.isPlayerField(x, y, gamefield, player.getId());
+	}
+
+	/**
+	 * Looks for a double jump opportunity of the referenced player.
+	 * 
+	 * @param posX   the position x value to check
+	 * @param posY   the position y value to check (where the player makes the
+	 *               double jump from, the second position)
+	 * @param player that should be checked
+	 * 
+	 * @return true or false, depending on if the player has an available double
+	 *         jump opportunity
+	 */
+	private boolean lookForDouble(int posX, int posY, Player player) {
+		return BasicGameFunctionsHelper.lookForDouble(posX, posY, gamefield, player);
+	}
+
+	/**
+	 * Checks if the game should end.</br>
+	 * Therefore checks if the are figures of each player left. </br>
+	 * </br>
+	 * Also pops up a window to display a message.
+	 * 
+	 * @return true if the game should end, false if not
+	 */
+	public boolean checkEnd() {
+		Player winner = null;
+
+		if (player1.getFiguresLeft() == 0)
+			winner = player1;
+
+		if (player2.getFiguresLeft() == 0)
+			winner = player2;
+
+		if (winner != null) {
+			endGame(winner);
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the opposite player
+	 * 
+	 * @param player the player you want the opposite from
+	 * @return Player-Object
+	 */
+	public Player getOppositePlayer(Player player) {
+		if (player == player1)
+			return player2;
+		else
+			return player1;
+	}
+
+	/**
+	 * Returns the currently active player
+	 * 
+	 * @return currently inactive player object instance
+	 */
+	public Player getActivePlayer() {
+		if (player1.isActive())
+			return player1;
+		if (player2.isActive())
+			return player2;
+		return null;
+	}
+
+	/**
+	 * Function to return the field value of a game-field
+	 * 
+	 * @param x position x in gamefield array
+	 * @param y position y in gamefield array
+	 * 
+	 * @return -1 if out of bound, or gamefield[x][y] value
+	 */
+	private int getVal(int x, int y) {
+		if (x < 1 || x > 8 || y < 1 || y > 8)
+			return -1;
+		else
+			return gamefield[x][y];
+	}
+
+	/**
+	 * Checks if there is any button selected or not
+	 * 
+	 * @return
+	 */
+	public boolean buttonSelected() {
+		return (selectedButton[0] != 0 && selectedButton[1] != 0);
+	}
+
+	/**
+	 * Checks, based on given button index, whether a button is selected or not
+	 * 
+	 * @param idx
+	 * @return
+	 */
+	public boolean buttonSelected(int idx) {
+		return (selectedButton[0] == idx);
+	}
+
+//====================================================================================================
+//==																								==	
+//==Top Bar functions:           															        ==
+//==																								==	
+//====================================================================================================			
 
 	/**
 	 * Click on minimize button
