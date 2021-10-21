@@ -24,15 +24,19 @@ public class SimpleDraughts extends Application {
 	 * about to open
 	 */
 	@Override
-	public void start(Stage primaryStage) throws Exception {
-		FxmlOpener newFXML = new FxmlOpener(FileProvider.getStartFileURL(), 0, null,
-				FileProvider.getStartStyleURL().toString());
+	public void start(Stage primaryStage) {
+		try {
+			FxmlOpener newFXML = new FxmlOpener(FileProvider.getStartFileURL(), 0, null,
+					FileProvider.getStartStyleURL().toString());
 
-		// open
-		if (!newFXML.open())
-			LOGGER.error("Error on opening file!");
-		else
-			LOGGER.info("Success...");
+			// open
+			if (!newFXML.open())
+				LOGGER.error("Error on opening file!");
+			else
+				LOGGER.info("Success...");
+		} catch (Exception e) {
+			LOGGER.error("Failed to build FxmlOpener - {}", e.getMessage());
+		}
 	}
 
 	/**
@@ -54,7 +58,7 @@ public class SimpleDraughts extends Application {
 			FileProvider.loadFiles();
 			ImageProvider.loadFiles();
 		} catch (FileLoadingException | URISyntaxException e) {
-			LOGGER.error("", e);
+			LOGGER.error("{}", e.getMessage());
 			return;
 		}
 		launch(args);
