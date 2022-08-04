@@ -30,7 +30,7 @@ public final class FileProvider {
 	/** represents the status of the file provider */
 	private static boolean loaded;
 
-	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(FileProvider.class);
+	static final DraughtsLogger LOGGER = DraughtsLogger.createLogger(FileProvider.class);
 
 	/**
 	 * Constructor</br>

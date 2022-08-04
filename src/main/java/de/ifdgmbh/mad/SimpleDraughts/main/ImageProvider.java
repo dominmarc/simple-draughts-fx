@@ -36,7 +36,7 @@ public class ImageProvider {
 	/** represents the status of the image provider */
 	private static boolean loaded;
 
-	static final DraughtsLogger LOGGER = DraughtsLogger.getLogger(ImageProvider.class);
+	static final DraughtsLogger LOGGER = DraughtsLogger.createLogger(ImageProvider.class);
 
 	/**
 	 * Constructor</br>

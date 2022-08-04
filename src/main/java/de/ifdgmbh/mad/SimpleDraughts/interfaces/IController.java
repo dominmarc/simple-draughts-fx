@@ -10,7 +10,7 @@ package de.ifdgmbh.mad.SimpleDraughts.interfaces;
  */
 public interface IController {
 
-	public void initVariable(String value);
+	void initVariable(String value);
 
-	public void initialize();
+	void initialize();
 }

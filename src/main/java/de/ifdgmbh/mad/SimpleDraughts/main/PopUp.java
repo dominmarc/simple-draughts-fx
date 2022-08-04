@@ -19,7 +19,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /**
- * Class for popUp's
+ * Class for PopUps
  * 
  * @author MAD
  * @author iFD
@@ -292,5 +292,4 @@ public class PopUp {
 	public void setActive(boolean active) {
 		this.active = active;
 	}
-
 }
