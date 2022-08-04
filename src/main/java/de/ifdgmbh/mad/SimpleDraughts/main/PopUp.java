@@ -172,6 +172,7 @@ public class PopUp {
 			TextField text1 = new TextField();
 			text1.setPromptText(info);
 			text1.setFont(new Font("Arial", 20));
+			vBox.getChildren().add(text1);
 
 			// asking for 2 players?
 			TextField text2 = new TextField();
@@ -200,7 +201,7 @@ public class PopUp {
 			// click event
 			setClickEvent(button, text1, text2, info2);
 
-			vBox.getChildren().addAll(label, text1, button);
+			vBox.getChildren().addAll(label, button);
 
 			// popUp asks for decision (yes-no)
 		} else if (yesno) {
