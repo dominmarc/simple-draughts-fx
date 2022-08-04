@@ -10,8 +10,8 @@ public class Settings {
     public static int PLAYER_1_ID = 1;
     public static int PLAYER_2_ID = 2;
 
-    public static String PLAYER_1_DEFAULT = "Player 1";
-    public static String PLAYER_2_DEFAULT = "Player 2";
+    public static String PLAYER_1_DEFAULT = "Player " + PLAYER_1_ID;
+    public static String PLAYER_2_DEFAULT = "Player " + PLAYER_2_ID;
     public static Color PLAYER_1_COLOR = Color.DARKBLUE;
     public static Color PLAYER_2_COLOR = Color.DARKRED;
 
