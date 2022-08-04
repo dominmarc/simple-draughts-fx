@@ -188,18 +188,10 @@ public class DraughtsLogger {
 
         System.out.println(line);
 
-        BufferedWriter buffW = null;
-        try {
-            buffW = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+        try (BufferedWriter buffW = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.APPEND)) {
             buffW.write(line.toString());
-            buffW.close();
-        } catch (IOException e) {
-            if (buffW != null)
-                try {
-                    buffW.close();
-                } catch (IOException ignored) {
-                    // nothing
-                }
+        } catch (IOException ignored) {
+
         }
     }
 
