@@ -5,10 +5,10 @@ package de.ifdgmbh.mad.SimpleDraughts.controller;
 
 import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
 import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
-import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import de.ifdgmbh.mad.SimpleDraughts.helper.ImageProvider;
 import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
+import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
+import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -902,16 +902,20 @@ public class GameController implements IController {
      */
     private void setRandomPlayerActive() {
         SecureRandom rnd = new SecureRandom();
-        setPlayerActive(rnd.nextInt(2) + 1);
+        int result = rnd.nextInt(2) + 1;
+
+        setPlayerActive(result == 1 ? Settings.PLAYER_1_ID : Settings.PLAYER_2_ID);
     }
 
     private void setPlayerActive(int id) {
-        if (id == 1) {
+        if (id == Settings.PLAYER_1_ID) {
             player1.setActive(true);
             player2.setActive(false);
-        } else {
+        } else if (id == Settings.PLAYER_2_ID) {
             player1.setActive(false);
             player2.setActive(true);
+        } else {
+            LOGGER.error("Could not set new active Player! ID {} neither fits to Player-1-ID ({}) nor to Player-2-ID ({})!", id, Settings.PLAYER_1_ID, Settings.PLAYER_2_ID);
         }
     }
 

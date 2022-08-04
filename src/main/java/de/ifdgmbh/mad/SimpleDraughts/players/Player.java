@@ -40,13 +40,13 @@ public class Player {
      */
     public Player(int id, final String name) {
         this.id = id;
-        if (id <= 0 || id > 2)
-            throw new RuntimeException("Invalid Player-ID!");
+        if (id != Settings.PLAYER_1_ID && id != Settings.PLAYER_2_ID)
+            throw new RuntimeException("Invalid Player-ID: " + id);
 
         this.name = name;
         this.shortName = name.length() > 7 ? name.substring(0, 7) : name;
 
-        if (id == 1) {
+        if (id == Settings.PLAYER_1_ID) {
             this.selection = Settings.PLAYER_1_SELECTION_COLOR + Settings.SELECTION_BORDER_WIDTH;
             this.queenBackground = new Background(new BackgroundFill(Settings.PLAYER_1_COLOR, null, new Insets(0)));
             this.queenLine = 8;
