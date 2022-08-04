@@ -3,6 +3,7 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
+import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.stage.FileChooser;
 

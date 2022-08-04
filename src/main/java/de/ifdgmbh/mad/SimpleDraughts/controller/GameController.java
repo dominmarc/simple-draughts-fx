@@ -5,10 +5,10 @@ package de.ifdgmbh.mad.SimpleDraughts.controller;
 
 import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
 import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.helper.Settings;
+import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
-import de.ifdgmbh.mad.SimpleDraughts.main.ImageProvider;
-import de.ifdgmbh.mad.SimpleDraughts.main.PopUp;
+import de.ifdgmbh.mad.SimpleDraughts.helper.ImageProvider;
+import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -553,7 +553,7 @@ public class GameController implements IController {
     public void timerButtonClick() {
         // confirmation
         if (gameActive) {
-            PopUp decision = new PopUp();
+            PopUpProvider decision = new PopUpProvider();
             decision.createDecisionPopUp(
                     "Editing/ enabling the timer will restart the current game.\nContinue?\nInfo: 0 will turn the timer off!");
             if (decision.showPopUp())
@@ -561,7 +561,7 @@ public class GameController implements IController {
         }
 
         // ask for time
-        PopUp inputSet = new PopUp();
+        PopUpProvider inputSet = new PopUpProvider();
         inputSet.createInputPopUp("Seconds", "", "Set timer to:", "");
         List<Optional<String>> input = inputSet.showInputPopUp();
         String s = input.get(0).orElse("60");
@@ -599,7 +599,7 @@ public class GameController implements IController {
     public void importButtonClick() {
         // ask user for restart
         if (gameActive) {
-            PopUp decision = new PopUp();
+            PopUpProvider decision = new PopUpProvider();
             decision.createDecisionPopUp("This will restart the current game.\nContinue?");
             if (decision.showPopUp())
                 startButtonClick();
@@ -779,7 +779,7 @@ public class GameController implements IController {
         player2.setActive(false);
         updateActiveLabel();
 
-        PopUp popUp = new PopUp();
+        PopUpProvider popUp = new PopUpProvider();
         popUp.createWinningPopUp(
                 "Congratulations!\nPlayer \"" + winner.getName() + "\" won the game!\nHave a nice day :)");
         popUp.showPopUp();
@@ -888,8 +888,8 @@ public class GameController implements IController {
             infoUser("Game is already active!\nEnd the game!");
             return;
         }
-        PopUp playerSet = new PopUp();
-        playerSet.createInputPopUp("Player1", "Player2", "Enter Name:", "Enter Name:");
+        PopUpProvider playerSet = new PopUpProvider();
+        playerSet.createInputPopUp(Settings.PLAYER_1_DEFAULT, Settings.PLAYER_2_DEFAULT, "Enter Name:", "Enter Name:");
         List<Optional<String>> players = playerSet.showInputPopUp();
         player1 = new Player(Settings.PLAYER_1_ID, players.get(0).orElse(Settings.PLAYER_1_DEFAULT));
         player2 = new Player(Settings.PLAYER_2_ID, players.get(1).orElse(Settings.PLAYER_2_DEFAULT));
@@ -921,7 +921,7 @@ public class GameController implements IController {
      * @param msg the Message to be shown
      */
     private void infoUser(String msg) {
-        PopUp info = new PopUp();
+        PopUpProvider info = new PopUpProvider();
         info.createInfoPopUp(msg);
         info.showPopUp();
     }

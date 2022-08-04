@@ -4,7 +4,7 @@
 package de.ifdgmbh.mad.SimpleDraughts.players;
 
 import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.helper.Settings;
+import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import javafx.geometry.Insets;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;

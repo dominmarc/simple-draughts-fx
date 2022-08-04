@@ -11,4 +11,6 @@ module SimpleDraughts {
 
 	opens de.ifdgmbh.mad.SimpleDraughts.controller;
 	opens de.ifdgmbh.mad.SimpleDraughts.main;
+    exports de.ifdgmbh.mad.SimpleDraughts.helper;
+    opens de.ifdgmbh.mad.SimpleDraughts.helper;
 }

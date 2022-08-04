@@ -1,4 +1,4 @@
-package de.ifdgmbh.mad.SimpleDraughts.helper;
+package de.ifdgmbh.mad.SimpleDraughts.main;
 
 import javafx.geometry.Insets;
 import javafx.scene.layout.Background;

@@ -6,8 +6,7 @@ package de.ifdgmbh.mad.SimpleDraughts.main;
 import java.net.URISyntaxException;
 import java.util.Objects;
 
-import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
-import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
+import de.ifdgmbh.mad.SimpleDraughts.helper.*;
 import javafx.application.Application;
 import javafx.stage.Stage;
 

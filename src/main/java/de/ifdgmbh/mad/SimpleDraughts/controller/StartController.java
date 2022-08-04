@@ -5,9 +5,9 @@ package de.ifdgmbh.mad.SimpleDraughts.controller;
 
 import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
 import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
-import de.ifdgmbh.mad.SimpleDraughts.main.FileProvider;
-import de.ifdgmbh.mad.SimpleDraughts.main.FxmlOpener;
-import de.ifdgmbh.mad.SimpleDraughts.main.PopUp;
+import de.ifdgmbh.mad.SimpleDraughts.helper.FileProvider;
+import de.ifdgmbh.mad.SimpleDraughts.helper.FxmlOpener;
+import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -122,7 +122,7 @@ public class StartController implements IController {
                     Objects.requireNonNull(FileProvider.getGameStyleFileURL()).toString());
 
             if (timerSelect.isSelected() && !isValidTimer()) {
-                PopUp decision = new PopUp();
+                PopUpProvider decision = new PopUpProvider();
                 decision.createDecisionPopUp(
                         "Invalid time input. Please stay within 2 to 999!\nTimer is now set to 60 seconds.\nContinue?");
                 if (!decision.showPopUp()) {
@@ -300,7 +300,7 @@ public class StartController implements IController {
      * @param msg the Message to be shown
      */
     private void infoUser(String msg) {
-        PopUp info = new PopUp();
+        PopUpProvider info = new PopUpProvider();
         info.createInfoPopUp(msg);
         info.showPopUp();
     }

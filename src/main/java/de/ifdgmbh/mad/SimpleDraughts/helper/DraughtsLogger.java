@@ -3,8 +3,6 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
-import de.ifdgmbh.mad.SimpleDraughts.main.FileLoadingException;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
