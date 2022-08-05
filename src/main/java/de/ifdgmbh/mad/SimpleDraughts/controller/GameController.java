@@ -12,7 +12,6 @@ import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
@@ -30,6 +29,9 @@ import java.nio.file.Files;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Controller class for simple draughts local multiplayer mode
@@ -131,11 +133,6 @@ public class GameController implements IController {
     private static final DraughtsLogger LOGGER = DraughtsLogger.createLogger(GameController.class);
 
     /**
-     * insets for all buttons with pictures
-     */
-    static final Insets picButtonInsets = new Insets(0);
-
-    /**
      * game field
      */
     int[][] game_field;
@@ -222,43 +219,18 @@ public class GameController implements IController {
 
         // set all Buttons
         startButton.setText(BUTTON_START_TEXT);
-        exportButton.setPadding(picButtonInsets);
-        importButton.setPadding(picButtonInsets);
-        switchPlayerButton.setPadding(picButtonInsets);
-        timerButton.setPadding(picButtonInsets);
+        exportButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
+        importButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
+        switchPlayerButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
+        timerButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
 
         exportButton.setGraphic(new ImageView(ImageProvider.getSaveButtonIMG()));
         importButton.setGraphic(new ImageView(ImageProvider.getOpenButtonIMG()));
         timerButton.setGraphic(new ImageView(ImageProvider.getTimerIMG()));
         switchPlayerButton.setGraphic(new ImageView(ImageProvider.getSwitchPlayerIMG()));
 
-        LOGGER.info("Building the gamefield...");
-        buttons = new Button[82];
-        int x = 0;
-        int y = 0;
-        int z = 1;
-        for (int i = 1; i < Settings.GAME_FIELD_HEIGHT - 1; i++) {
-            for (int t = 1; t < Settings.GAME_FIELD_WIDTH - 1; t++) {
-                buildButtons(x, y, t, i, z);
-                z++;
-                x += 45;
-            }
-            x = 0;
-            y += 45;
-        }
-        LOGGER.info("Successfully built the field!");
-        LOGGER.info("Drawing lines...");
-        // draw game field lines
-        for (int l = 0; l <= 360; l += 45) {
-            Line line = new Line(0, 0, 0, 360);
-            line.setLayoutX(l);
-            buttonPane.getChildren().add(line);
-            Line line2 = new Line(0, 0, 360, 0);
-            buttonPane.getChildren().add(line2);
-            line2.setLayoutY(l);
-        }
-        resetGlobalVars();
-        LOGGER.info("Successfully drew lines!");
+        buildGamefield();
+        drawLines();
         LOGGER.info("Initialization finished!");
         LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
     }
@@ -272,14 +244,14 @@ public class GameController implements IController {
      * @param i game field coordinate y
      * @param z button index value
      */
-    private void buildButtons(int x, int y, int t, int i, int z) {
+    private void buildButton(int x, int y, int t, int i, int z) {
         buttons[z] = new Button();
         buttonPane.getChildren().add(buttons[z]);
         buttons[z].setLayoutX(x);
         buttons[z].setLayoutY(y);
-        buttons[z].setPrefWidth(45);
-        buttons[z].setPrefHeight(45);
-        buttons[z].setPadding(picButtonInsets);
+        buttons[z].setPrefWidth(Settings.BUTTON_SIZE);
+        buttons[z].setPrefHeight(Settings.BUTTON_SIZE);
+        buttons[z].setPadding(Settings.BUTTON_INSETS_PICTURE);
 
         setBackgrounds(t, i, z);
 
@@ -298,6 +270,39 @@ public class GameController implements IController {
                 removeClickOnField(btnIdx);
 
         });
+    }
+
+    private void drawLines() {
+        LOGGER.info("Drawing lines...");
+        // draw game field lines
+        for (int l = 0; l <= Settings.BUTTON_SIZE * 8; l += Settings.BUTTON_SIZE) {
+            Line line = new Line(0, 0, 0, Settings.BUTTON_SIZE * 8);
+            line.setLayoutX(l);
+            buttonPane.getChildren().add(line);
+            Line line2 = new Line(0, 0, Settings.BUTTON_SIZE * 8, 0);
+            buttonPane.getChildren().add(line2);
+            line2.setLayoutY(l);
+        }
+        resetGlobalVars();
+        LOGGER.info("Successfully drew lines!");
+    }
+
+    private void buildGamefield() {
+        LOGGER.info("Building the gamefield...");
+        buttons = new Button[Settings.GAME_FIELD_HEIGHT * Settings.GAME_FIELD_WIDTH + 1];
+        int x = 0;
+        int y = 0;
+        int z = 1;
+        for (int i = 1; i <= Settings.GAME_FIELD_HEIGHT; i++) {
+            for (int t = 1; t <= Settings.GAME_FIELD_WIDTH; t++) {
+                buildButton(x, y, t, i, z);
+                z++;
+                x += Settings.BUTTON_SIZE;
+            }
+            x = 0;
+            y += Settings.BUTTON_SIZE;
+        }
+        LOGGER.info("Successfully built the field!");
     }
 
 //====================================================================================================
@@ -445,26 +450,21 @@ public class GameController implements IController {
      * Starts the timer
      */
     public void startTimerThread() {
-        Thread timerThread = new Thread(() -> {
-            timerCounter[0] = timer;
-            while (timerCounter[0] >= 1) {
-
+        ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor();
+        timerCounter[0] = timer + 1;
+        exec.scheduleAtFixedRate(() -> {
+            if (timerCounter[0] >= 1) {
                 if (!gameActive)
                     return;
 
                 timerCounter[0]--;
                 Platform.runLater(() -> timerLabel.setText("" + timerCounter[0]));
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    LOGGER.error("Timer Thread interrupted! - {}", e.getMessage());
-                    timer = -1;
-                }
+            } else {
+                // end the game
+                Platform.runLater(() -> endGame(getOppositePlayer(getActivePlayer())));
+                exec.shutdown();
             }
-            // end the game
-            Platform.runLater(() -> endGame(getOppositePlayer(getActivePlayer())));
-        });
-        timerThread.start();
+        }, 0, 1, TimeUnit.SECONDS);
         LOGGER.info("Starting timer... with {} seconds.", String.valueOf(timer));
     }
 
@@ -805,8 +805,8 @@ public class GameController implements IController {
         int p2Figures = 0;
 
         int z = 1;
-        for (int y = 1; y < Settings.GAME_FIELD_HEIGHT - 1; y++) {
-            for (int x = 1; x < Settings.GAME_FIELD_WIDTH - 1; x++) {
+        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
                 setBackgrounds(x, y, z);
 
                 buttons[z].setStyle(Player.getNonSelection());
@@ -847,19 +847,7 @@ public class GameController implements IController {
      * @param z Button Index
      */
     private void setBackgrounds(int x, int y, int z) {
-        if (y % 2 == 0) {
-            if (x % 2 == 0) {
-                buttons[z].setBackground(Settings.WHITE);
-            } else {
-                buttons[z].setBackground(Settings.BLACK);
-            }
-        } else {
-            if (x % 2 == 0) {
-                buttons[z].setBackground(Settings.BLACK);
-            } else {
-                buttons[z].setBackground(Settings.WHITE);
-            }
-        }
+        buttons[z].setBackground((y % 2 == 0) ? ((x % 2 == 0) ? Settings.WHITE : Settings.BLACK) : ((x % 2 == 0) ? Settings.BLACK : Settings.WHITE));
     }
 
     /**
@@ -1018,10 +1006,7 @@ public class GameController implements IController {
      * @return Player-Object
      */
     public Player getOppositePlayer(Player player) {
-        if (player == player1)
-            return player2;
-        else
-            return player1;
+        return player == player1 ? player2 : player1;
     }
 
     /**
@@ -1045,10 +1030,7 @@ public class GameController implements IController {
      * @return -1 if out of bound, or gamefield[x][y] value
      */
     private int getVal(int x, int y) {
-        if (x < 1 || x > 8 || y < 1 || y > 8)
-            return -1;
-        else
-            return game_field[x][y];
+        return (x < 1 || x > 8 || y < 1 || y > 8) ? -1 : game_field[x][y];
     }
 
     /**

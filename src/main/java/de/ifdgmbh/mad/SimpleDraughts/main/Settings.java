@@ -28,6 +28,19 @@ public class Settings {
     public static int PLAYER_1_QUEEN = PLAYER_1_ID + 2;
     public static int PLAYER_2_QUEEN = PLAYER_2_ID + 2;
 
-    public static int GAME_FIELD_WIDTH = 10;
-    public static int GAME_FIELD_HEIGHT = 10;
+    /**
+     * Should be equal to {@link Settings#GAME_FIELD_HEIGHT}
+     */
+    public static int GAME_FIELD_WIDTH = 8;
+    /**
+     * Should be equal to {@link Settings#GAME_FIELD_WIDTH}
+     */
+    public static int GAME_FIELD_HEIGHT = 8;
+
+    public static int BUTTON_SIZE = 45;
+
+    /**
+     * insets for all buttons with pictures
+     */
+    public static final Insets BUTTON_INSETS_PICTURE = new Insets(0);
 }

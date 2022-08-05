@@ -92,8 +92,8 @@ public class BasicGameFunctionsHelper {
             return "0";
 
         StringBuilder field = new StringBuilder();
-        for (int g = 0; g < Settings.GAME_FIELD_HEIGHT; g++) {
-            for (int h = 0; h < Settings.GAME_FIELD_WIDTH; h++) {
+        for (int g = 0; g <= Settings.GAME_FIELD_HEIGHT + 1; g++) {
+            for (int h = 0; h <= Settings.GAME_FIELD_WIDTH + 1; h++) {
                 field.append(game_field[h][g]).append(" ");
             }
             field.append("\n");
@@ -112,8 +112,8 @@ public class BasicGameFunctionsHelper {
         int player2 = 0;
 
         // check for not possible fields and add figures to a list
-        for (int y = 1; y < Settings.GAME_FIELD_HEIGHT - 1; y++) {
-            for (int x = 1; x < Settings.GAME_FIELD_WIDTH - 1; x++) {
+        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
                 // check correct field (only black fields)
                 if (y % 2 == 0) {
                     // black - white - black - white ....
@@ -149,7 +149,7 @@ public class BasicGameFunctionsHelper {
      * @return true if the field is blocked, false if it is not blocked
      */
     public static boolean checkIfFieldBlocked(int x, int y, int[][] game_field) {
-        if (x > Settings.GAME_FIELD_WIDTH - 1 || y > Settings.GAME_FIELD_HEIGHT - 1 || x < 0 || y < 0)
+        if (x > Settings.GAME_FIELD_WIDTH || y > Settings.GAME_FIELD_HEIGHT || x < 0 || y < 0)
             return true;
 
         return (game_field[x][y] != 0);
@@ -215,8 +215,8 @@ public class BasicGameFunctionsHelper {
     public static boolean lookForDouble(int posX, int posY, int[][] game_field, Player player) {
 
         // go through all fields
-        for (int y = 1; y < Settings.GAME_FIELD_HEIGHT - 1; y++) {
-            for (int x = 1; x < Settings.GAME_FIELD_WIDTH - 1; x++) {
+        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
                 // try a move to that field
                 if (tryMove(posX, posY, x, y, game_field, player)) {
                     // check if you passed an enemy (you can max. pass 1, as isValidJump() in
@@ -411,10 +411,10 @@ public class BasicGameFunctionsHelper {
      * 4 represents player 2, king
      */
     public static int[][] createGamefield() {
-        int[][] game_field = new int[Settings.GAME_FIELD_WIDTH][Settings.GAME_FIELD_HEIGHT];
+        int[][] game_field = new int[Settings.GAME_FIELD_WIDTH + 2][Settings.GAME_FIELD_HEIGHT + 2];
 
-        for (int y = 1; y < Settings.GAME_FIELD_HEIGHT - 1; y++) {
-            for (int x = 1; x < Settings.GAME_FIELD_WIDTH - 1; x++) {
+        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
                 if (y % 2 == 0) {
                     if (x % 2 == 0)
                         game_field[x][y] = 0;
@@ -437,12 +437,12 @@ public class BasicGameFunctionsHelper {
         }
 
         // print field && initialize the frame with -1 (0, 9)
-        for (int g = 0; g < Settings.GAME_FIELD_HEIGHT; g++) {
-            for (int h = 0; h < Settings.GAME_FIELD_WIDTH; h++) {
-                if (g == 0 || g == Settings.GAME_FIELD_HEIGHT - 1) {
+        for (int g = 0; g <= Settings.GAME_FIELD_HEIGHT + 1; g++) {
+            for (int h = 0; h <= Settings.GAME_FIELD_WIDTH + 1; h++) {
+                if (g == 0 || g == Settings.GAME_FIELD_HEIGHT + 1) {
                     game_field[h][g] = -1;
                 }
-                if (h == 0 || h == Settings.GAME_FIELD_WIDTH - 1) {
+                if (h == 0 || h == Settings.GAME_FIELD_WIDTH + 1) {
                     game_field[h][g] = -1;
                 }
             }
