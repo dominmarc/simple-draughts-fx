@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 
+import de.ifdgmbh.mad.SimpleDraughts.exceptions.FileLoadingException;
 import javafx.scene.image.Image;
 
 /**

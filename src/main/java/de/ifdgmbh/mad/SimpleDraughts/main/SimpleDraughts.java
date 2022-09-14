@@ -6,6 +6,7 @@ package de.ifdgmbh.mad.SimpleDraughts.main;
 import java.net.URISyntaxException;
 import java.util.Objects;
 
+import de.ifdgmbh.mad.SimpleDraughts.exceptions.FileLoadingException;
 import de.ifdgmbh.mad.SimpleDraughts.helper.*;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -52,7 +53,7 @@ public class SimpleDraughts extends Application {
 		}
 
 		for (int i = 1; i < 5; i++)
-			LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+			LOGGER.info(DraughtsLogger.bar());
 
 		try {
 			FileProvider.loadFiles();

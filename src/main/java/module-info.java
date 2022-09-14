@@ -13,4 +13,6 @@ module SimpleDraughts {
 	opens de.ifdgmbh.mad.SimpleDraughts.main;
     exports de.ifdgmbh.mad.SimpleDraughts.helper;
     opens de.ifdgmbh.mad.SimpleDraughts.helper;
+    exports de.ifdgmbh.mad.SimpleDraughts.exceptions;
+    opens de.ifdgmbh.mad.SimpleDraughts.exceptions;
 }

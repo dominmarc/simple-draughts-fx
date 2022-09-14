@@ -3,6 +3,8 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
+import de.ifdgmbh.mad.SimpleDraughts.exceptions.FileLoadingException;
+
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -47,6 +49,8 @@ public class DraughtsLogger {
      * the string to replace with the specified strings
      */
     static final String REPLACE_STR = "\\{\\}";
+
+    static final String BAR = "==============================================";
 
     /**
      * Date-Formatter
@@ -204,4 +208,7 @@ public class DraughtsLogger {
         return String.format("%-" + width + "s", String.format("%" + (s.length() + (width - s.length()) / 2) + "s", s));
     }
 
+    public static String bar(){
+        return BAR;
+    }
 }

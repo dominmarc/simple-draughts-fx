@@ -22,7 +22,7 @@ public class Player {
     private boolean active;
     private boolean doubleJumpMode = false;
     private final int id;
-    private int figuresLeft = Settings.START_FIGURES;
+    private int figuresLeft;
     private final int queenLine;
     private final String selection;
     private final Background queenBackground;
@@ -47,15 +47,16 @@ public class Player {
         this.shortName = name.length() > 7 ? name.substring(0, 7) : name;
 
         if (id == Settings.PLAYER_1_ID) {
-            this.selection = Settings.PLAYER_1_SELECTION_COLOR + Settings.SELECTION_BORDER_WIDTH;
-            this.queenBackground = new Background(new BackgroundFill(Settings.PLAYER_1_COLOR, null, new Insets(0)));
+            this.selection = Settings.get().PLAYER_1_SELECTION_COLOR + Settings.SELECTION_BORDER_WIDTH;
+            this.queenBackground = new Background(new BackgroundFill(Settings.get().PLAYER_1_QUEEN_COLOR, null, new Insets(0)));
             this.queenLine = 8;
         } else {
-            this.selection = Settings.PLAYER_2_SELECTION_COLOR + Settings.SELECTION_BORDER_WIDTH;
-            this.queenBackground = new Background(new BackgroundFill(Settings.PLAYER_2_COLOR, null, new Insets(0)));
+            this.selection = Settings.get().PLAYER_2_SELECTION_COLOR + Settings.SELECTION_BORDER_WIDTH;
+            this.queenBackground = new Background(new BackgroundFill(Settings.get().PLAYER_2_QUEEN_COLOR, null, new Insets(0)));
             this.queenLine = 1;
         }
 
+        this.figuresLeft = Settings.get().START_FIGURES;
         this.active = false;
     }
 
@@ -72,10 +73,7 @@ public class Player {
      * @return background
      */
     public Background getStatusBackground() {
-        if (this.active)
-            return GREEN;
-        else
-            return RED;
+        return this.active ? GREEN : RED;
     }
 
     // Getters and Setters
@@ -116,7 +114,7 @@ public class Player {
      * Resets the figures left to its original value.
      */
     public void resetFiguresLeft() {
-        this.figuresLeft = 12;
+        this.figuresLeft = Settings.get().START_FIGURES;
     }
 
     /**

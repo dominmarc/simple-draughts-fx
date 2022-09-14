@@ -12,14 +12,18 @@ import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Region;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Pair;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -27,8 +31,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.SecureRandom;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -39,8 +43,10 @@ import java.util.concurrent.TimeUnit;
  * @author MAD
  */
 public class GameController implements IController {
+    @FXML
+    private AnchorPane basePane;
     /**
-     * Container for all elements
+     * Container for all main elements
      */
     @FXML
     private AnchorPane mainPane;
@@ -59,6 +65,11 @@ public class GameController implements IController {
      */
     @FXML
     private Button minButton;
+    /**
+     * full-screen button
+     */
+    @FXML
+    private Button fullscreenButton;
     /**
      * close button
      */
@@ -130,6 +141,9 @@ public class GameController implements IController {
     @FXML
     private Label timerLabel;
 
+    @FXML
+    private Rectangle gameRec;
+
     private static final DraughtsLogger LOGGER = DraughtsLogger.createLogger(GameController.class);
 
     /**
@@ -170,8 +184,7 @@ public class GameController implements IController {
      */
     private final int[] timerCounter = new int[1];
 
-    // string constants
-    static final String BUTTON_START_TEXT = "START GAME";
+    private int BUTTON_SIZE;
 
 //====================================================================================================
 //==																								==	
@@ -181,44 +194,27 @@ public class GameController implements IController {
 
     @Override
     public void initVariable(String value) {
-        LOGGER.info("Received :[{}]", value);
-        try {
-            // disable or activate the switch player function
-            String switchAbility = value.substring(0, 2);
-            switchPlayerButton.setDisable(!switchAbility.contentEquals("01"));
-
-            // disable or activate the timer
-            String timerStatus = value.substring(2, 4);
-            if (timerStatus.contentEquals("01")) {
-                LOGGER.info("Timer activated!");
-                String time = value.substring(4);
-                timer = Integer.parseInt(time);
-                infoUser("Timer is set to " + timer + ".\nSet to 0 to disable!");
-                LOGGER.info("Timer is set to {}.", time);
-            } else
-                infoUser("No timer set!\nYou can change by clicking the timer button!");
-
-        } catch (NumberFormatException e) {
-            this.timer = 60;
-            infoUser("Some problem occurred!\nTimer is now set to 60.");
-            LOGGER.warn("Cannot convert {} to Integer, using 60! : {}", value, e.getMessage());
-        }
-
     }
 
     @Override
     public void initialize() {
-        LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+        LOGGER.info(DraughtsLogger.bar());
         LOGGER.info("==============Local Multiplayer===============");
-        LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+        LOGGER.info(DraughtsLogger.bar());
         LOGGER.info("Starting initialization...");
+        calculateSizes();
+
+        prepareTimer();
+
         askForPlayers();
 
         // activity label
         updateActiveLabel();
 
+        switchPlayerButton.setDisable(!Settings.get().MANUAL_SWITCH);
+
         // set all Buttons
-        startButton.setText(BUTTON_START_TEXT);
+        startButton.setText(Settings.BUTTON_START_TEXT);
         exportButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
         importButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
         switchPlayerButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
@@ -232,7 +228,59 @@ public class GameController implements IController {
         buildGamefield();
         drawLines();
         LOGGER.info("Initialization finished!");
-        LOGGER.info(BasicGameFunctionsHelper.getPrintBar());
+        LOGGER.info(DraughtsLogger.bar());
+    }
+
+    private void calculateSizes() {
+        final Settings settings = Settings.get();
+
+        double heightDiff = (double) settings.WINDOW_HEIGHT / Settings.getStandard().WINDOW_HEIGHT;
+        double widthDiff = (double) settings.WINDOW_WIDTH / Settings.getStandard().WINDOW_WIDTH;
+
+        mainPane.setMinWidth(mainPane.getPrefWidth() * widthDiff);
+        mainPane.setMinHeight(mainPane.getPrefHeight() * heightDiff);
+        alignTopBar(settings.WINDOW_WIDTH);
+
+        for (Node n : mainPane.getChildrenUnmodifiable()) {
+            if (n instanceof Region) {
+                Region r = (Region) n;
+                r.setMinHeight(r.getPrefHeight() * heightDiff);
+                r.setMinWidth(r.getPrefWidth() * widthDiff);
+                r.setLayoutX(r.getLayoutX() * widthDiff);
+                r.setLayoutY(r.getLayoutY() * heightDiff);
+                continue;
+            }
+            if (n instanceof Rectangle) {
+                Rectangle r = (Rectangle) n;
+                r.setHeight(r.getHeight() * heightDiff);
+                r.setWidth(r.getWidth() * widthDiff);
+                r.setLayoutX(r.getLayoutX() * widthDiff);
+                r.setLayoutY(r.getLayoutY() * heightDiff);
+            }
+        }
+
+        BUTTON_SIZE = (int) (settings.WINDOW_HEIGHT - gameRec.getLayoutY() - 10) / settings.GAME_FIELD_HEIGHT;
+        BUTTON_SIZE -= BUTTON_SIZE % 2 != 0 ? 1 : 0; // make sure it is dividable by zero
+
+        buttonPane.setLayoutX((double) settings.WINDOW_WIDTH / 2 - (double) settings.GAME_FIELD_WIDTH * BUTTON_SIZE / 2);
+        if (buttonPane.getLayoutX() < gameRec.getWidth() + 4) {
+            buttonPane.setLayoutX(gameRec.getLayoutX() + gameRec.getWidth() + 5);
+        }
+    }
+
+    private void alignTopBar(final double width) {
+        topBar.setMinWidth(width);
+        closeButton.setLayoutX(width - closeButton.getPrefWidth());
+        fullscreenButton.setLayoutX(width - closeButton.getPrefWidth() - fullscreenButton.getPrefWidth());
+        minButton.setLayoutX(width - closeButton.getPrefWidth() - fullscreenButton.getPrefWidth() - minButton.getPrefWidth());
+    }
+
+    private void prepareTimer() {
+        if ((timer = Settings.get().TIMER) == 0)
+            return;
+
+        LOGGER.info("Timer activated! (Set to {})", timer);
+        infoUser("Timer is set to " + timer + ".\nSet to 0 to disable!");
     }
 
     /**
@@ -249,8 +297,8 @@ public class GameController implements IController {
         buttonPane.getChildren().add(buttons[z]);
         buttons[z].setLayoutX(x);
         buttons[z].setLayoutY(y);
-        buttons[z].setPrefWidth(Settings.BUTTON_SIZE);
-        buttons[z].setPrefHeight(Settings.BUTTON_SIZE);
+        buttons[z].setPrefWidth(BUTTON_SIZE);
+        buttons[z].setPrefHeight(BUTTON_SIZE);
         buttons[z].setPadding(Settings.BUTTON_INSETS_PICTURE);
 
         setBackgrounds(t, i, z);
@@ -275,11 +323,11 @@ public class GameController implements IController {
     private void drawLines() {
         LOGGER.info("Drawing lines...");
         // draw game field lines
-        for (int l = 0; l <= Settings.BUTTON_SIZE * 8; l += Settings.BUTTON_SIZE) {
-            Line line = new Line(0, 0, 0, Settings.BUTTON_SIZE * 8);
+        for (int l = 0; l <= BUTTON_SIZE * 8; l += BUTTON_SIZE) {
+            Line line = new Line(0, 0, 0, BUTTON_SIZE * 8);
             line.setLayoutX(l);
             buttonPane.getChildren().add(line);
-            Line line2 = new Line(0, 0, Settings.BUTTON_SIZE * 8, 0);
+            Line line2 = new Line(0, 0, BUTTON_SIZE * 8, 0);
             buttonPane.getChildren().add(line2);
             line2.setLayoutY(l);
         }
@@ -289,18 +337,18 @@ public class GameController implements IController {
 
     private void buildGamefield() {
         LOGGER.info("Building the gamefield...");
-        buttons = new Button[Settings.GAME_FIELD_HEIGHT * Settings.GAME_FIELD_WIDTH + 1];
+        buttons = new Button[Settings.get().GAME_FIELD_HEIGHT * Settings.get().GAME_FIELD_WIDTH + 1];
         int x = 0;
         int y = 0;
         int z = 1;
-        for (int i = 1; i <= Settings.GAME_FIELD_HEIGHT; i++) {
-            for (int t = 1; t <= Settings.GAME_FIELD_WIDTH; t++) {
+        for (int i = 1; i <= Settings.get().GAME_FIELD_HEIGHT; i++) {
+            for (int t = 1; t <= Settings.get().GAME_FIELD_WIDTH; t++) {
                 buildButton(x, y, t, i, z);
                 z++;
-                x += Settings.BUTTON_SIZE;
+                x += BUTTON_SIZE;
             }
             x = 0;
-            y += Settings.BUTTON_SIZE;
+            y += BUTTON_SIZE;
         }
         LOGGER.info("Successfully built the field!");
     }
@@ -319,8 +367,8 @@ public class GameController implements IController {
      */
     private void clickOnField(int idx) {
         // save new position
-        int newX = BasicGameFunctionsHelper.giveXY(idx)[0];
-        int newY = BasicGameFunctionsHelper.giveXY(idx)[1];
+        int newX = BasicGameFunctionsHelper.giveXY(idx).getKey();
+        int newY = BasicGameFunctionsHelper.giveXY(idx).getValue();
         LOGGER.info("User [{}] clicks on Button [{}({}|{})]", getActivePlayer().getName(), idx, newX, newY);
 
         // no button selected --> user wants to select a field
@@ -330,8 +378,8 @@ public class GameController implements IController {
         }
 
         // save old position
-        int oldX = BasicGameFunctionsHelper.giveXY(selectedButton[0])[0];
-        int oldY = BasicGameFunctionsHelper.giveXY(selectedButton[0])[1];
+        int oldX = BasicGameFunctionsHelper.giveXY(selectedButton[0]).getKey();
+        int oldY = BasicGameFunctionsHelper.giveXY(selectedButton[0]).getValue();
 
 
         LOGGER.info("User [{}] wants to move his selected figure from [{}|{}] (val={}) to [{}|{}] (val={})",
@@ -388,8 +436,8 @@ public class GameController implements IController {
     private void selectFigure(int idx) {
         LOGGER.info("{} wants to select field [{}]", getActivePlayer().getName(), idx);
         // correct button clicked?
-        int x = BasicGameFunctionsHelper.giveXY(idx)[0];
-        int y = BasicGameFunctionsHelper.giveXY(idx)[1];
+        int x = BasicGameFunctionsHelper.giveXY(idx).getKey();
+        int y = BasicGameFunctionsHelper.giveXY(idx).getValue();
 
         if (BasicGameFunctionsHelper.isPlayerField(x, y, game_field, getActivePlayer().getId())) {
             // visually display the selection
@@ -490,7 +538,7 @@ public class GameController implements IController {
     public void startButtonClick() {
         if (gameActive) {
             LOGGER.info("{} clicked on reset. Ending the game!", getActivePlayer().getName());
-            startButton.setText(BUTTON_START_TEXT);
+            startButton.setText(Settings.BUTTON_START_TEXT);
             gameActive = false;
             infoLabel.setText("PRESS START");
             player1.setActive(false);
@@ -506,7 +554,7 @@ public class GameController implements IController {
 
     public void startGame() {
         LOGGER.info("Starting the game...");
-        startButton.setText("RE" + BUTTON_START_TEXT);
+        startButton.setText(Settings.BUTTON_RESTART_TEXT);
         infoLabel.setText("LET'S PLAY");
         gameActive = true;
         setPlayers();
@@ -553,18 +601,17 @@ public class GameController implements IController {
     public void timerButtonClick() {
         // confirmation
         if (gameActive) {
-            PopUpProvider decision = new PopUpProvider();
-            decision.createDecisionPopUp(
-                    "Editing/ enabling the timer will restart the current game.\nContinue?\nInfo: 0 will turn the timer off!");
+            PopUpProvider decision = PopUpProvider.createDecisionPopUp("Editing/ enabling the timer will restart the current game.\nContinue?\nInfo: 0 will turn the timer off!");
             if (decision.showPopUp())
                 startButtonClick();
         }
 
         // ask for time
-        PopUpProvider inputSet = new PopUpProvider();
-        inputSet.createInputPopUp("Seconds", "", "Set timer to:", "");
-        List<Optional<String>> input = inputSet.showInputPopUp();
-        String s = input.get(0).orElse("60");
+        PopUpProvider inputSet = PopUpProvider.createInputPopUp(new LinkedList<>(List.of(
+                new Pair<>("Set timer to:", ""),
+                new Pair<>("Seconds", null))));
+        List<String> input = inputSet.showInputPopUp(1);
+        String s = input.get(0) == null ? ("60") : input.get(0);
         try {
             this.timer = Integer.parseInt(s);
             if (timer == 0) {
@@ -599,8 +646,7 @@ public class GameController implements IController {
     public void importButtonClick() {
         // ask user for restart
         if (gameActive) {
-            PopUpProvider decision = new PopUpProvider();
-            decision.createDecisionPopUp("This will restart the current game.\nContinue?");
+            PopUpProvider decision = PopUpProvider.createDecisionPopUp("This will restart the current game.\nContinue?");
             if (decision.showPopUp())
                 startButtonClick();
         }
@@ -626,7 +672,7 @@ public class GameController implements IController {
             String lineStr;
             int y = 0;
             while ((lineStr = buffR.readLine()) != null) {
-                if (y >= Settings.GAME_FIELD_HEIGHT) { // >= because we start on 0
+                if (y >= Settings.get().GAME_FIELD_HEIGHT) { // >= because we start on 0
                     setPlayerActive(Integer.parseInt(lineStr.trim()));
                     continue;
                 }
@@ -779,10 +825,7 @@ public class GameController implements IController {
         player2.setActive(false);
         updateActiveLabel();
 
-        PopUpProvider popUp = new PopUpProvider();
-        popUp.createWinningPopUp(
-                "Congratulations!\nPlayer \"" + winner.getName() + "\" won the game!\nHave a nice day :)");
-        popUp.showPopUp();
+        PopUpProvider.createPopUp("Game Over!", "Congratulations!\nPlayer \"" + winner.getName() + "\" won the game!\nHave a nice day :)").showPopUp();
     }
 
     /**
@@ -805,8 +848,8 @@ public class GameController implements IController {
         int p2Figures = 0;
 
         int z = 1;
-        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
-            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
+        for (int y = 1; y <= Settings.get().GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.get().GAME_FIELD_WIDTH; x++) {
                 setBackgrounds(x, y, z);
 
                 buttons[z].setStyle(Player.getNonSelection());
@@ -876,11 +919,13 @@ public class GameController implements IController {
             infoUser("Game is already active!\nEnd the game!");
             return;
         }
-        PopUpProvider playerSet = new PopUpProvider();
-        playerSet.createInputPopUp(Settings.PLAYER_1_DEFAULT, Settings.PLAYER_2_DEFAULT, "Enter Name:", "Enter Name:");
-        List<Optional<String>> players = playerSet.showInputPopUp();
-        player1 = new Player(Settings.PLAYER_1_ID, players.get(0).orElse(Settings.PLAYER_1_DEFAULT));
-        player2 = new Player(Settings.PLAYER_2_ID, players.get(1).orElse(Settings.PLAYER_2_DEFAULT));
+
+        PopUpProvider playerSet = PopUpProvider.createInputPopUp(new LinkedList<>(List.of(
+                new Pair<>("Enter Name:", Settings.PLAYER_1_DEFAULT),
+                new Pair<>("Enter Name:", Settings.PLAYER_2_DEFAULT))));
+        List<String> players = playerSet.showInputPopUp(2);
+        player1 = new Player(Settings.PLAYER_1_ID, players.get(0) != null ? players.get(0) : (Settings.PLAYER_1_DEFAULT));
+        player2 = new Player(Settings.PLAYER_2_ID, players.get(1) != null ? players.get(1) : (Settings.PLAYER_2_DEFAULT));
 
         updateActiveLabel();
     }
@@ -913,9 +958,7 @@ public class GameController implements IController {
      * @param msg the Message to be shown
      */
     private void infoUser(String msg) {
-        PopUpProvider info = new PopUpProvider();
-        info.createInfoPopUp(msg);
-        info.showPopUp();
+        PopUpProvider.createInfoPopUp(msg).showPopUp();
     }
 
 //====================================================================================================
@@ -1019,7 +1062,7 @@ public class GameController implements IController {
             return player1;
         if (player2.isActive())
             return player2;
-        return null;
+        throw new RuntimeException("No active player!");
     }
 
     /**
@@ -1048,11 +1091,19 @@ public class GameController implements IController {
 //==																								==	
 //====================================================================================================			
 
+    public void fullscreenButtonClick() {
+        Stage tempStage = (Stage) basePane.getScene().getWindow();
+        tempStage.setFullScreen(!tempStage.isFullScreen());
+        alignTopBar(tempStage.getWidth());
+        mainPane.setLayoutX(tempStage.getWidth() / 2 - ((double) Settings.get().WINDOW_WIDTH / 2));
+        mainPane.setLayoutY(tempStage.getHeight() / 2 - ((double) Settings.get().WINDOW_HEIGHT / 2));
+    }
+
     /**
      * Click on minimize button
      */
     public void minButtonClick() {
-        Stage tempStage = (Stage) mainPane.getScene().getWindow();
+        Stage tempStage = (Stage) basePane.getScene().getWindow();
         tempStage.setIconified(true);
     }
 
@@ -1060,7 +1111,7 @@ public class GameController implements IController {
      * Button to close the application
      */
     public void closeButtonClick() {
-        Stage temp = (Stage) mainPane.getScene().getWindow();
+        Stage temp = (Stage) basePane.getScene().getWindow();
 
         if (temp != null) {
             LOGGER.warn("Someone closed the application on exit button.");

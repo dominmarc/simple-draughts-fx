@@ -1,4 +1,4 @@
-#mainPane{
+#basePane{
 		-fx-background-color: radial-gradient(center 50.0% 50.0%, radius 100.0%, #242424, #434343, #898989);
 }
 #topBar{
@@ -17,6 +17,14 @@
 }
 #closeButton:hover{
 	-fx-background-color: #FF0000;
+}
+
+
+#fullscreenButton{
+	-fx-background-color: #272727;
+}
+#fullscreenButton:hover{
+	-fx-background-color: #4B4B4B;
 }
 
 

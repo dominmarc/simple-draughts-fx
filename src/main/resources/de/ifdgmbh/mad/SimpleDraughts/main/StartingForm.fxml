@@ -58,5 +58,6 @@
             <Image url="@../images/player2.png" />
          </image>
       </ImageView>
+      <Button fx:id="settingsButton" layoutX="70.0" layoutY="261.0" mnemonicParsing="false" onMouseClicked="#settingsButtonClick" text="SETTINGS" />
    </children>
 </AnchorPane>

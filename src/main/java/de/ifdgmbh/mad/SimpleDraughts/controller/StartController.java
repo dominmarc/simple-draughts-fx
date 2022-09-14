@@ -4,10 +4,10 @@
 package de.ifdgmbh.mad.SimpleDraughts.controller;
 
 import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import de.ifdgmbh.mad.SimpleDraughts.helper.FileProvider;
 import de.ifdgmbh.mad.SimpleDraughts.helper.FxmlOpener;
 import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
+import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -122,9 +122,7 @@ public class StartController implements IController {
                     Objects.requireNonNull(FileProvider.getGameStyleFileURL()).toString());
 
             if (timerSelect.isSelected() && !isValidTimer()) {
-                PopUpProvider decision = new PopUpProvider();
-                decision.createDecisionPopUp(
-                        "Invalid time input. Please stay within 2 to 999!\nTimer is now set to 60 seconds.\nContinue?");
+                PopUpProvider decision = PopUpProvider.createDecisionPopUp("Invalid time input. Please stay within 2 to 999!\nTimer is now set to 60 seconds.\nContinue?");
                 if (!decision.showPopUp()) {
                     LOGGER.info("Stopping the starting process, due to user decision!");
                     return;
@@ -144,7 +142,7 @@ public class StartController implements IController {
             }
         } catch (Exception e) {
             LOGGER.error("Exception: {} -> {}", e.getClass().getName(), e.getMessage());
-            infoUser("A problem occured!\nCannot start game.");
+            infoUser("A problem occurred!\nCannot start game.");
         }
 
     }
@@ -300,9 +298,7 @@ public class StartController implements IController {
      * @param msg the Message to be shown
      */
     private void infoUser(String msg) {
-        PopUpProvider info = new PopUpProvider();
-        info.createInfoPopUp(msg);
-        info.showPopUp();
+        PopUpProvider.createInfoPopUp(msg).showPopUp();
     }
 
     /**
@@ -333,4 +329,24 @@ public class StartController implements IController {
             LOGGER.error("Could not close application on by exit button!");
     }
 
+    public void settingsButtonClick() {
+        LOGGER.info("Trying to start the settings menu...");
+        try {
+            FxmlOpener newFXML = new FxmlOpener(FileProvider.getSettingsFileURL(), 0, null,
+                    Objects.requireNonNull(FileProvider.getSettingsStyleURL()).toString());
+
+            // open
+            if (!newFXML.open())
+                LOGGER.error("Error on opening file!");
+            else {
+                LOGGER.info("Success... closing start window...");
+                animate = false;
+                Stage current = (Stage) mainPane.getScene().getWindow();
+                current.close();
+            }
+        } catch (Exception e) {
+            LOGGER.error("Exception: {} -> {}", e.getClass().getName(), e.getMessage());
+            infoUser("A problem occured!\nCannot start game.");
+        }
+    }
 }

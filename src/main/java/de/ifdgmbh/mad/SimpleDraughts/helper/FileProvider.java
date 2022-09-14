@@ -1,5 +1,7 @@
 package de.ifdgmbh.mad.SimpleDraughts.helper;
 
+import de.ifdgmbh.mad.SimpleDraughts.exceptions.FileLoadingException;
+
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -24,6 +26,10 @@ public final class FileProvider {
 	private static Path startForm;
 	/** Style file for start window */
 	private static Path startStyle;
+	/** start window */
+	private static Path settingsForm;
+	/** Style file for start window */
+	private static Path settingsStyle;
 
 	/** represents the status of the file provider */
 	private static boolean loaded;
@@ -64,12 +70,19 @@ public final class FileProvider {
 		startStyle = Paths
 				.get(FileProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/main/StartStyle.css").toURI());
 
+		settingsForm = Paths
+				.get(FileProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/main/Settings.fxml").toURI());
+		settingsStyle = Paths
+				.get(FileProvider.class.getResource("/de/ifdgmbh/mad/SimpleDraughts/main/SettingsStyle.css").toURI());
+
 		// add all files here:
 		ArrayList<Path> files = new ArrayList<>();
 		files.add(localGame);
 		files.add(localGameStyle);
 		files.add(startForm);
 		files.add(startStyle);
+		files.add(settingsForm);
+		files.add(settingsStyle);
 
 		for (Path p : files)
 			if (!load(p)) {
@@ -136,6 +149,24 @@ public final class FileProvider {
 	public static URL getStartStyleURL() {
 		try {
 			return startStyle.toUri().toURL();
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static URL getSettingsFileURL() {
+		try {
+			return settingsForm.toUri().toURL();
+		} catch (MalformedURLException e) {
+			LOGGER.error("", e);
+			return null;
+		}
+	}
+
+	public static URL getSettingsStyleURL() {
+		try {
+			return settingsStyle.toUri().toURL();
 		} catch (MalformedURLException e) {
 			LOGGER.error("", e);
 			return null;

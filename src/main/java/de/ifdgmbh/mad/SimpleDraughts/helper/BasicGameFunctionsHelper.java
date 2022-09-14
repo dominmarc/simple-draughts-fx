@@ -6,6 +6,7 @@ package de.ifdgmbh.mad.SimpleDraughts.helper;
 import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
 import javafx.stage.FileChooser;
+import javafx.util.Pair;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -24,8 +25,6 @@ import java.nio.file.StandardOpenOption;
 public class BasicGameFunctionsHelper {
 
     private static final DraughtsLogger LOGGER = DraughtsLogger.createLogger(BasicGameFunctionsHelper.class);
-
-    private static final String BAR = "==============================================";
 
     /**
      * Constructor
@@ -92,8 +91,8 @@ public class BasicGameFunctionsHelper {
             return "0";
 
         StringBuilder field = new StringBuilder();
-        for (int g = 0; g <= Settings.GAME_FIELD_HEIGHT + 1; g++) {
-            for (int h = 0; h <= Settings.GAME_FIELD_WIDTH + 1; h++) {
+        for (int g = 0; g <= Settings.get().GAME_FIELD_HEIGHT + 1; g++) {
+            for (int h = 0; h <= Settings.get().GAME_FIELD_WIDTH + 1; h++) {
                 field.append(game_field[h][g]).append(" ");
             }
             field.append("\n");
@@ -112,8 +111,8 @@ public class BasicGameFunctionsHelper {
         int player2 = 0;
 
         // check for not possible fields and add figures to a list
-        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
-            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
+        for (int y = 1; y <= Settings.get().GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.get().GAME_FIELD_WIDTH; x++) {
                 // check correct field (only black fields)
                 if (y % 2 == 0) {
                     // black - white - black - white ....
@@ -149,7 +148,7 @@ public class BasicGameFunctionsHelper {
      * @return true if the field is blocked, false if it is not blocked
      */
     public static boolean checkIfFieldBlocked(int x, int y, int[][] game_field) {
-        if (x > Settings.GAME_FIELD_WIDTH || y > Settings.GAME_FIELD_HEIGHT || x < 0 || y < 0)
+        if (x > Settings.get().GAME_FIELD_WIDTH || y > Settings.get().GAME_FIELD_HEIGHT || x < 0 || y < 0)
             return true;
 
         return (game_field[x][y] != 0);
@@ -215,8 +214,8 @@ public class BasicGameFunctionsHelper {
     public static boolean lookForDouble(int posX, int posY, int[][] game_field, Player player) {
 
         // go through all fields
-        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
-            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
+        for (int y = 1; y <= Settings.get().GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.get().GAME_FIELD_WIDTH; x++) {
                 // try a move to that field
                 if (tryMove(posX, posY, x, y, game_field, player)) {
                     // check if you passed an enemy (you can max. pass 1, as isValidJump() in
@@ -411,38 +410,21 @@ public class BasicGameFunctionsHelper {
      * 4 represents player 2, king
      */
     public static int[][] createGamefield() {
-        int[][] game_field = new int[Settings.GAME_FIELD_WIDTH + 2][Settings.GAME_FIELD_HEIGHT + 2];
+        int[][] game_field = new int[Settings.get().GAME_FIELD_WIDTH + 2][Settings.get().GAME_FIELD_HEIGHT + 2];
 
-        for (int y = 1; y <= Settings.GAME_FIELD_HEIGHT; y++) {
-            for (int x = 1; x <= Settings.GAME_FIELD_WIDTH; x++) {
-                if (y % 2 == 0) {
-                    if (x % 2 == 0)
-                        game_field[x][y] = 0;
-                    else {
-                        if (y < 4)
-                            game_field[x][y] = 1;
-                        else if (y > 5)
-                            game_field[x][y] = 2;
-                    }
-                } else {
-                    if (x % 2 == 0) {
-                        if (y < 4)
-                            game_field[x][y] = 1;
-                        else if (y > 5)
-                            game_field[x][y] = 2;
-                    } else
-                        game_field[x][y] = 0;
-                }
+        for (int y = 1; y <= Settings.get().GAME_FIELD_HEIGHT; y++) {
+            for (int x = 1; x <= Settings.get().GAME_FIELD_WIDTH; x++) {
+                game_field[x][y] = y % 2 == 0 ? x % 2 == 0 ? 0 : onHeight(y) : x % 2 == 0 ? onHeight(y) : 0;
             }
         }
 
         // print field && initialize the frame with -1 (0, 9)
-        for (int g = 0; g <= Settings.GAME_FIELD_HEIGHT + 1; g++) {
-            for (int h = 0; h <= Settings.GAME_FIELD_WIDTH + 1; h++) {
-                if (g == 0 || g == Settings.GAME_FIELD_HEIGHT + 1) {
+        for (int g = 0; g <= Settings.get().GAME_FIELD_HEIGHT + 1; g++) {
+            for (int h = 0; h <= Settings.get().GAME_FIELD_WIDTH + 1; h++) {
+                if (g == 0 || g == Settings.get().GAME_FIELD_HEIGHT + 1) {
                     game_field[h][g] = -1;
                 }
-                if (h == 0 || h == Settings.GAME_FIELD_WIDTH + 1) {
+                if (h == 0 || h == Settings.get().GAME_FIELD_WIDTH + 1) {
                     game_field[h][g] = -1;
                 }
             }
@@ -451,23 +433,21 @@ public class BasicGameFunctionsHelper {
         return game_field;
     }
 
+    private static int onHeight(int y) {
+        return y < Settings.get().GAME_FIELD_HEIGHT / 2 ? 1 : y > Settings.get().GAME_FIELD_HEIGHT / 2 + 1 ? 2 : 0;
+    }
+
     /**
      * Returns the absolute value of z.
      *
      * @param z non-absolute value
      */
     public static int abs(int z) {
-        if (z < 0)
-            z = z * (-1);
-
-        return z;
+        return z < 0 ? (z * -1) : z;
     }
 
     private static int getOpponentID(Player player) {
-        if (player.getId() == 1)
-            return 2;
-        else
-            return 1;
+        return player.getId() == Settings.PLAYER_1_ID ? Settings.PLAYER_2_ID : Settings.PLAYER_1_ID;
     }
 
     /**
@@ -500,12 +480,7 @@ public class BasicGameFunctionsHelper {
      * @return calculated Button-Index
      */
     public static int giveIndex(int x, int y) {
-        if (x % 8 == 0) {
-            return (x * y);
-        } else {
-            y -= 1;
-            return ((y * 8) + x);
-        }
+        return x % 8 == 0 ? (x * y) : (((y - 1) * 8) + x);
     }
 
     /**
@@ -517,8 +492,7 @@ public class BasicGameFunctionsHelper {
      * @param idx Button-Index
      * @return int[2]
      */
-    public static int[] giveXY(int idx) {
-        int[] val = new int[2];
+    public static Pair<Integer, Integer> giveXY(int idx) {
         int y;
         int x;
         if (idx % 8 == 0) {
@@ -529,12 +503,6 @@ public class BasicGameFunctionsHelper {
             x = idx - (y * 8);
             y++;
         }
-        val[0] = x;
-        val[1] = y;
-        return val;
-    }
-
-    public static String getPrintBar() {
-        return BAR;
+        return new Pair<>(x, y);
     }
 }
