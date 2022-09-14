@@ -106,7 +106,7 @@ public class Settings {
         } catch (SettingsCreateException e) {
             return e.getMessage();
         }
-        return "";
+        return "Settings successfully applied.";
     }
 
     public final Color PLAYER_1_QUEEN_COLOR = Color.SKYBLUE;

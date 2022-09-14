@@ -56,21 +56,6 @@ public class StartController implements IController {
     @FXML
     private Button minButton;
     /**
-     * text field to get the timer seconds
-     */
-    @FXML
-    private TextField timerField;
-    /**
-     * activates the switch player button
-     */
-    @FXML
-    private RadioButton switchPlayerSelect;
-    /**
-     * activates the timer
-     */
-    @FXML
-    private RadioButton timerSelect;
-    /**
      * Label that plays the role of a title bar
      */
     @FXML
@@ -121,15 +106,7 @@ public class StartController implements IController {
             FxmlOpener newFXML = new FxmlOpener(FileProvider.getGameFileURL(), 0, null,
                     Objects.requireNonNull(FileProvider.getGameStyleFileURL()).toString());
 
-            if (timerSelect.isSelected() && !isValidTimer()) {
-                PopUpProvider decision = PopUpProvider.createDecisionPopUp("Invalid time input. Please stay within 2 to 999!\nTimer is now set to 60 seconds.\nContinue?");
-                if (!decision.showPopUp()) {
-                    LOGGER.info("Stopping the starting process, due to user decision!");
-                    return;
-                }
-            }
-
-            newFXML.setInitialValue(buildInitString());
+            newFXML.setInitialValue("");
 
             // open
             if (!newFXML.open())
@@ -148,80 +125,6 @@ public class StartController implements IController {
     }
 
     /**
-     * Format: |00|00|000|</br>
-     * 01 - true</br>
-     * 00 - false</br>
-     * --> |switch|timer|time|
-     *
-     * @return initialization string
-     */
-    private String buildInitString() {
-        StringBuilder initialString = new StringBuilder();
-        if (switchPlayerSelect.isSelected()) {
-            initialString.append("01");
-            LOGGER.info("Enabling switch player button...");
-        } else {
-            initialString.append("00");
-            LOGGER.info("Disabling switch player button...");
-        }
-        if (timerSelect.isSelected()) {
-            initialString.append("01");
-            LOGGER.info("Enabling timer...");
-        } else {
-            initialString.append("00");
-            LOGGER.info("No timer set.");
-        }
-
-        initialString.append(getValidTimer());
-        LOGGER.info("Timer set to {} seconds.", initialString.substring(4));
-
-        return initialString.toString();
-    }
-
-    /**
-     * Checks for correct user input for timer.
-     *
-     * @return the user input or 60 (if bad input or out of range)
-     */
-    private String getValidTimer() {
-        String timer = "";
-        if (timerSelect.isSelected())
-            try {
-                int time = Integer.parseInt(timerField.getText());
-                if (time <= 1 || time > 999)
-                    throw new NumberFormatException("Out of valid range!");
-
-                timer = "" + time;
-            } catch (NumberFormatException e) {
-                LOGGER.info("Setting timer to 60 seconds.");
-                return "060";
-            }
-
-        while (timer.length() < 3) {
-            timer = "0" + timer;
-        }
-
-        return timer;
-    }
-
-    /**
-     * Checks for correct user input for timer.
-     *
-     * @return true or false, depending on the validity of user input
-     */
-    private boolean isValidTimer() {
-        try {
-            int time = Integer.parseInt(timerField.getText());
-            if (time <= 0 || time > 999)
-                throw new NumberFormatException("Out of valid range!");
-        } catch (NumberFormatException e) {
-            LOGGER.info("Invalid input [{}] for timer.", timerField.getText());
-            return false;
-        }
-        return true;
-    }
-
-    /**
      * Starts the animation of title and figure pictures
      */
     private void startAnimation() {
@@ -230,7 +133,7 @@ public class StartController implements IController {
             boolean left = false;
 
             while (animate) {
-                if (dir[0] >= 292)
+                if (dir[0] >= 375)
                     left = true;
                 if (dir[0] <= 0)
                     left = false;
@@ -250,7 +153,7 @@ public class StartController implements IController {
                 });
 
                 try {
-                    Thread.sleep(50);
+                    Thread.sleep(40);
                 } catch (InterruptedException e) {
                     LOGGER.error("Timer Thread interrupted! - {}", e.getMessage());
                 }
