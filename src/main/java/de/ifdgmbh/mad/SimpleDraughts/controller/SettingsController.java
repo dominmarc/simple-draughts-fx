@@ -97,14 +97,15 @@ public class SettingsController implements IController {
 
         try {
             LOGGER.info("Trying to open the start menu...");
-            FxmlOpener newFXML = new FxmlOpener(FileProvider.getStartFileURL(), 0, null,
-                    Objects.requireNonNull(FileProvider.getStartStyleURL()).toString());
+            FxmlOpener newFXML = new FxmlOpener(FileProvider.get().getFile(Constants.START_FILE), 0, null,
+                    FileProvider.get().getFile(Constants.START_STYLE));
 
             // open
-            if (!newFXML.open())
-                LOGGER.error("Error on opening file!");
-            else
+            if (newFXML.open()) {
                 LOGGER.info("Success...");
+            } else {
+                LOGGER.error("Error on opening file!");
+            }
         } catch (Exception e) {
             LOGGER.error("Failed to build FxmlOpener - {}", e.getMessage());
         }

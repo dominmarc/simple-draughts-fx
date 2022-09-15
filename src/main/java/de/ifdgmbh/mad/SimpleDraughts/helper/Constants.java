@@ -13,4 +13,17 @@ public class Constants {
     public static String SETTINGS_WIDTH = "settings.field-width";
     public static String SETTINGS_HEIGHT = "settings.field.height";
 
+    public static String GAME_FILE = "gameFile";
+    public static String GAME_STYLE = "gameStyle";
+    public static String START_FILE = "startFile";
+    public static String START_STYLE = "startStyle";
+    public static String SETTINGS_FILE = "settingsFile";
+    public static String SETTINGS_STYLE = "settingsStyle";
+    public static String PLAYER1_IMG = "player1IMG";
+    public static String PLAYER2_IMG = "player2IMG";
+    public static String SAVE_BUTTON_IMG = "saveButtonIMG";
+    public static String OPEN_BUTTON_IMG = "openButtonIMG";
+    public static String TIMER_IMG = "timerIMG";
+    public static String SWITCH_PLAYER_IMG = "switchPlayerIMG";
+
 }

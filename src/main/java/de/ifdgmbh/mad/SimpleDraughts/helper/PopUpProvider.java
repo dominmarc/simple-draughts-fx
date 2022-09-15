@@ -263,7 +263,7 @@ public class PopUpProvider {
      * Displays an input-pop-up.
      *
      * @param number of expected text-fields
-     * @return
+     * @return input strings or null
      */
     public List<String> showInputPopUp(final int number) {
         popUp.showAndWait();
@@ -300,7 +300,7 @@ public class PopUpProvider {
         popUp.initModality(Modality.APPLICATION_MODAL);
         popUp.setMinHeight(250);
         popUp.setMinWidth(300);
-        popUp.getIcons().add(ImageProvider.getPlayer1IMG());
+        popUp.getIcons().add(ImageProvider.get().getAsImage("player1IMG"));
         popUp.setTitle(title);
     }
 

@@ -3,17 +3,12 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.controller;
 
-import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.helper.FileProvider;
-import de.ifdgmbh.mad.SimpleDraughts.helper.FxmlOpener;
-import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
+import de.ifdgmbh.mad.SimpleDraughts.helper.*;
 import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
@@ -21,8 +16,6 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 import javafx.stage.Stage;
-
-import java.util.Objects;
 
 /**
  * Class for starting form of simple draughts game.
@@ -103,19 +96,19 @@ public class StartController implements IController {
     public void startButtonClick() {
         LOGGER.info("Trying to start the game...");
         try {
-            FxmlOpener newFXML = new FxmlOpener(FileProvider.getGameFileURL(), 0, null,
-                    Objects.requireNonNull(FileProvider.getGameStyleFileURL()).toString());
+            FxmlOpener newFXML = new FxmlOpener(FileProvider.get().getFile(Constants.GAME_FILE), 0, null,
+                    FileProvider.get().getFile(Constants.GAME_STYLE));
 
             newFXML.setInitialValue("");
 
             // open
-            if (!newFXML.open())
-                LOGGER.error("Error on opening file!");
-            else {
+            if (newFXML.open()) {
                 LOGGER.info("Success... closing start window...");
                 animate = false;
                 Stage current = (Stage) mainPane.getScene().getWindow();
                 current.close();
+            } else {
+                LOGGER.error("Error on opening file!");
             }
         } catch (Exception e) {
             LOGGER.error("Exception: {} -> {}", e.getClass().getName(), e.getMessage());
@@ -235,17 +228,17 @@ public class StartController implements IController {
     public void settingsButtonClick() {
         LOGGER.info("Trying to start the settings menu...");
         try {
-            FxmlOpener newFXML = new FxmlOpener(FileProvider.getSettingsFileURL(), 0, null,
-                    Objects.requireNonNull(FileProvider.getSettingsStyleURL()).toString());
+            FxmlOpener newFXML = new FxmlOpener(FileProvider.get().getFile(Constants.SETTINGS_FILE), 0, null,
+                    FileProvider.get().getFile(Constants.SETTINGS_STYLE));
 
             // open
-            if (!newFXML.open())
-                LOGGER.error("Error on opening file!");
-            else {
+            if (!newFXML.open()) {
                 LOGGER.info("Success... closing start window...");
                 animate = false;
                 Stage current = (Stage) mainPane.getScene().getWindow();
                 current.close();
+            } else {
+                LOGGER.error("Error on opening file!");
             }
         } catch (Exception e) {
             LOGGER.error("Exception: {} -> {}", e.getClass().getName(), e.getMessage());

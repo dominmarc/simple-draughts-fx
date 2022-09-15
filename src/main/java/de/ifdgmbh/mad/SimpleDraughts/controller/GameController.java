@@ -3,10 +3,7 @@
  */
 package de.ifdgmbh.mad.SimpleDraughts.controller;
 
-import de.ifdgmbh.mad.SimpleDraughts.helper.BasicGameFunctionsHelper;
-import de.ifdgmbh.mad.SimpleDraughts.helper.DraughtsLogger;
-import de.ifdgmbh.mad.SimpleDraughts.helper.ImageProvider;
-import de.ifdgmbh.mad.SimpleDraughts.helper.PopUpProvider;
+import de.ifdgmbh.mad.SimpleDraughts.helper.*;
 import de.ifdgmbh.mad.SimpleDraughts.interfaces.IController;
 import de.ifdgmbh.mad.SimpleDraughts.main.Settings;
 import de.ifdgmbh.mad.SimpleDraughts.players.Player;
@@ -220,10 +217,10 @@ public class GameController implements IController {
         switchPlayerButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
         timerButton.setPadding(Settings.BUTTON_INSETS_PICTURE);
 
-        exportButton.setGraphic(new ImageView(ImageProvider.getSaveButtonIMG()));
-        importButton.setGraphic(new ImageView(ImageProvider.getOpenButtonIMG()));
-        timerButton.setGraphic(new ImageView(ImageProvider.getTimerIMG()));
-        switchPlayerButton.setGraphic(new ImageView(ImageProvider.getSwitchPlayerIMG()));
+        exportButton.setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.SAVE_BUTTON_IMG)));
+        importButton.setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.OPEN_BUTTON_IMG)));
+        timerButton.setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.TIMER_IMG)));
+        switchPlayerButton.setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.SWITCH_PLAYER_IMG)));
 
         buildGamefield();
         drawLines();
@@ -860,14 +857,14 @@ public class GameController implements IController {
                     case 3:
                         buttons[z].setBackground(player1.getQueenBackground());
                     case 1:
-                        buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer1IMG()));
+                        buttons[z].setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.PLAYER1_IMG)));
                         p1Figures++;
                         break;
 
                     case 4:
                         buttons[z].setBackground(player2.getQueenBackground());
                     case 2:
-                        buttons[z].setGraphic(new ImageView(ImageProvider.getPlayer2IMG()));
+                        buttons[z].setGraphic(new ImageView(ImageProvider.get().getAsImage(Constants.PLAYER2_IMG)));
                         p2Figures++;
                         break;
 

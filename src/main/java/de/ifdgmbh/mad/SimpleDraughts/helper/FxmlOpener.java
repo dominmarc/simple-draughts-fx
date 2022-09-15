@@ -14,6 +14,7 @@ import javafx.stage.StageStyle;
 
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 
 /**
  * FXML opening helper class
@@ -62,22 +63,22 @@ public class FxmlOpener {
      * @param icon      the displayed app icon (insert null for standard)
      * @throws Exception FXML Opener Exception
      */
-    public FxmlOpener(URL fxmlFile, int topHeight, Image icon, String style) throws Exception {
+    public FxmlOpener(Path fxmlFile, int topHeight, Image icon, Path style) throws Exception {
         if (topHeight == 0 || topHeight < 0)
             topHeight = 29;
 
         if (icon == null)
-            icon = ImageProvider.getPlayer1IMG();
+            icon = ImageProvider.get().getAsImage(Constants.PLAYER1_IMG);
 
         this.topHeight = topHeight;
         this.icon = icon;
-        this.style = style;
-        this.fxmlFile = fxmlFile;
+        this.style = style.toUri().toURL().toString();
+        this.fxmlFile = fxmlFile.toUri().toURL();
 
-        if (FileProvider.isLoaded())
-            this.loader = new FXMLLoader(fxmlFile);
+        if (FileProvider.get().isLoaded())
+            this.loader = new FXMLLoader(this.fxmlFile);
         else
-            throw new Exception("FileProvider is not loaded!");
+            throw new Exception("FileProvider has not loaded the necessary files!");
     }
 
     public void setInitialValue(String value) {
@@ -142,7 +143,7 @@ public class FxmlOpener {
     }
 
     /**
-     * Tries to open the built stage
+     * Tries to open the already built stage.
      *
      * @return true or false, depending on stage ready status
      */
